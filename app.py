@@ -5,6 +5,7 @@ Speech recognition runs in the browser (Web Speech API, free).
 Text-to-speech uses edge-tts (free Microsoft neural voices, no API key).
 """
 
+import asyncio
 import base64
 import os
 import re
@@ -33,8 +34,9 @@ VOICES = {
 # Vercel's free plan has short function timeouts and a ~4.5 MB response cap,
 # so the limit is lower there. Override anywhere with the MAX_CHARS env var.
 ON_VERCEL = bool(os.environ.get("VERCEL"))
-MAX_CHARS = int(os.environ.get("MAX_CHARS", 4_000 if ON_VERCEL else 10_000))
-CHUNK_CHARS = 2_500
+MAX_CHARS = int(os.environ.get("MAX_CHARS", 2_500 if ON_VERCEL else 10_000))
+CHUNK_CHARS = 1_000  # smaller pieces run in parallel, which keeps long texts fast
+MAX_PARALLEL = 6
 MAX_PAUSE_SECONDS = 10
 
 # edge-tts returns 24 kHz / 48 kbps mono CBR MP3: 144-byte frames of 24 ms each,
@@ -162,32 +164,53 @@ def check(req: SpeakRequest) -> str:
     return text
 
 
-async def synthesize(req: SpeakRequest, with_marks: bool) -> tuple[bytes, list[dict]]:
-    text = check(req)
+async def synth_chunk(req: SpeakRequest, text: str, lang: str, with_marks: bool, gate: asyncio.Semaphore):
+    """Synthesize one piece. Returns (mp3 bytes, [(text, start_ms, end_ms)] relative to this piece)."""
     audio = bytearray()
-    words: list[dict] = []
-    for kind, value, lang in plan_segments(text, req.language):
-        if kind == "pause":
-            audio += silence(value)
-            continue
-        base_ms = len(audio) / BYTES_PER_MS
-        communicate = edge_tts.Communicate(
-            value, VOICES[lang][req.gender], rate=req.rate, pitch=req.pitch, volume=req.volume,
-            boundary="WordBoundary" if with_marks else "SentenceBoundary",
-        )
+    marks: list[tuple[str, float, float]] = []
+    communicate = edge_tts.Communicate(
+        text, VOICES[lang][req.gender], rate=req.rate, pitch=req.pitch, volume=req.volume,
+        boundary="WordBoundary" if with_marks else "SentenceBoundary",
+    )
+    async with gate:
         try:
             async for chunk in communicate.stream():
                 if chunk["type"] == "audio":
                     audio += chunk["data"]
                 elif with_marks and chunk["type"] == "WordBoundary":
-                    start = base_ms + chunk["offset"] / 10_000  # 100-ns ticks -> ms
-                    words.append({
-                        "text": chunk["text"],
-                        "start": round(start),
-                        "end": round(start + chunk["duration"] / 10_000),
-                    })
+                    start = chunk["offset"] / 10_000  # 100-ns ticks -> ms
+                    marks.append((chunk["text"], start, start + chunk["duration"] / 10_000))
         except Exception as exc:  # network / service error
             raise HTTPException(502, f"Speech service failed: {exc}") from exc
+    return bytes(audio), marks
+
+
+async def synthesize(req: SpeakRequest, with_marks: bool) -> tuple[bytes, list[dict]]:
+    text = check(req)
+    segments = plan_segments(text, req.language)
+    # Pieces are independent, so synthesize them in parallel (a few at a time) to stay
+    # inside serverless time limits, then stitch the results back together in order.
+    gate = asyncio.Semaphore(MAX_PARALLEL)
+    tasks = {
+        i: asyncio.create_task(synth_chunk(req, value, lang, with_marks, gate))
+        for i, (kind, value, lang) in enumerate(segments) if kind == "speech"
+    }
+    try:
+        results = {i: await t for i, t in tasks.items()}
+    except BaseException:
+        for t in tasks.values():
+            t.cancel()
+        raise
+    audio = bytearray()
+    words: list[dict] = []
+    for i, (kind, value, _lang) in enumerate(segments):
+        if kind == "pause":
+            audio += silence(value)
+            continue
+        data, marks = results[i]
+        base_ms = len(audio) / BYTES_PER_MS
+        words += [{"text": w, "start": round(base_ms + st), "end": round(base_ms + en)} for w, st, en in marks]
+        audio += data
     if not audio:
         raise HTTPException(502, "Speech service returned no audio.")
     return bytes(audio), words

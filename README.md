@@ -45,7 +45,7 @@ The web files live in `public/` (served by Vercel's CDN) and `app.py` is the Fas
 3. Open the `*.vercel.app` link.
 
 Notes for the free (Hobby) plan:
-- Text length is limited to 4,000 characters there (10,000 locally). Change it with a `MAX_CHARS` environment variable in the Vercel project settings.
+- Text length is limited to 2,500 characters there (10,000 locally). Change it with a `MAX_CHARS` environment variable in the Vercel project settings.
 - Function time is set to 60 s in `vercel.json`. Very long or mixed English/Malayalam text may still time out; split it into parts.
 - Voices come from an unofficial Microsoft service used by `edge-tts`. If Vercel's servers get blocked, you will see "Speech service failed". Render (`uvicorn app:app --host 0.0.0.0 --port $PORT`) is an alternative.
 - Dictation needs Chrome or Edge and HTTPS (Vercel provides it).
