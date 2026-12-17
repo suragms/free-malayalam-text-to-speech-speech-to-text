@@ -1,201 +1,435 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Voice Studio · App</title>
+<title>Voice Studio</title>
+<meta name="description" content="Free text-to-speech and dictation in English and Malayalam.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23d4628f'/%3E%3Cpath d='M9 13v6M13 10v12M17 8v16M21 11v10M25 14v4' stroke='white' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Noto+Sans+Malayalam:wght@400;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Malayalam:wght@400;500;600&display=swap" rel="stylesheet">
+<script>
+  // apply the saved theme before first paint
+  try { const t = JSON.parse(localStorage.getItem("vs.theme")); if (t === "light") document.documentElement.classList.replace("dark", "light"); } catch {}
+</script>
 <style>
-  :root{--bg:#07080d;--panel:rgba(20,23,36,.72);--line:#2a2f46;--text:#eef1f8;--muted:#8b93a8;--a:#7c5cff;--b:#22d3a5;--c:#ff6bd6;--danger:#ff5d73;--ml:"Noto Sans Malayalam",sans-serif}
+  :root{
+    --font:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+    --font-ml:"Noto Sans Malayalam","Inter",sans-serif;
+    --r-panel:16px;--r-field:10px;--r-ctl:8px;
+  }
+  .dark{
+    color-scheme:dark;
+    --bg:#16171b;--sidebar:#111215;--card:#1e1f24;--field:#17181c;--hover:rgba(255,255,255,.05);--active:rgba(255,255,255,.08);
+    --border:rgba(255,255,255,.08);--border-strong:rgba(255,255,255,.14);
+    --fg:#ececf1;--muted:#9a9ba7;--faint:#62636f;
+    --primary:#d4628f;--primary-hover:#de7aa1;--primary-fg:#fff;--primary-soft:rgba(212,98,143,.14);
+    --success:#34d399;--danger:#f87171;--warning:#fbbf24;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px -12px rgba(0,0,0,.5);
+  }
+  .light{
+    color-scheme:light;
+    --bg:#f6f6f7;--sidebar:#eeeef0;--card:#fff;--field:#fafafa;--hover:rgba(0,0,0,.04);--active:rgba(0,0,0,.07);
+    --border:#e4e4e7;--border-strong:#d4d4d8;
+    --fg:#18181b;--muted:#626573;--faint:#a1a1aa;
+    --primary:#993f61;--primary-hover:#86354f;--primary-fg:#fff;--primary-soft:rgba(153,63,97,.09);
+    --success:#059669;--danger:#dc2626;--warning:#d97706;
+    --shadow:0 1px 2px rgba(0,0,0,.05),0 8px 24px -14px rgba(0,0,0,.18);
+  }
   *{box-sizing:border-box;margin:0;padding:0}
-  html{color-scheme:dark}
-  body{min-height:100vh;background:var(--bg);color:var(--text);font-family:"Space Grotesk",system-ui,sans-serif;overflow-x:hidden}
-  .ml{font-family:var(--ml)}
+  html,body{height:100%}
+  body{background:var(--bg);color:var(--fg);font:14px/1.45 var(--font);-webkit-font-smoothing:antialiased}
+  .ml{font-family:var(--font-ml)}
   a{color:inherit;text-decoration:none}
-  #bg3d{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
-  body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(900px 500px at 85% -10%,rgba(124,92,255,.22),transparent 60%),radial-gradient(800px 500px at -10% 110%,rgba(34,211,165,.14),transparent 55%)}
-  nav,.wrap,footer{position:relative;z-index:1}
-  nav{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:14px 5vw;backdrop-filter:blur(14px);background:rgba(7,8,13,.65);border-bottom:1px solid rgba(255,255,255,.06)}
-  .logo{font-weight:700;font-size:1.1rem}.logo span{color:var(--a)}
-  nav a.back{color:var(--muted);font-size:.88rem;transition:color .15s}nav a.back:hover{color:var(--text)}
-  .wrap{max-width:1100px;margin:0 auto;padding:28px 18px 70px}
-  .hero{text-align:center;margin-bottom:34px}
-  #orb{width:150px;height:150px;display:block;margin:0 auto 4px}
-  .hero h1{font-size:clamp(1.8rem,4.5vw,2.8rem);letter-spacing:-.025em}
-  .hero h1 span{background:linear-gradient(90deg,var(--a),var(--c));-webkit-background-clip:text;background-clip:text;color:transparent}
-  .hero p{color:var(--muted);margin-top:8px;font-size:.95rem}
+  button{font:inherit;color:inherit}
+  svg.i{width:16px;height:16px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  :focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+  ::selection{background:var(--primary-soft)}
 
-  .grid{display:grid;gap:24px;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));perspective:1400px;align-items:start}
-  .card{background:var(--panel);backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:22px;padding:24px;display:flex;flex-direction:column;gap:16px;transform-style:preserve-3d;transition:transform .15s ease-out,border-color .2s,box-shadow .3s;box-shadow:0 30px 60px -35px rgba(124,92,255,.5)}
-  .card:hover{border-color:rgba(124,92,255,.7)}
-  .card h2{font-size:1.1rem;display:flex;align-items:center;gap:10px;transform:translateZ(26px)}
-  .badge{font-size:.66rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--b);border:1px solid #1d4d3f;background:#0d221b;padding:3px 9px;border-radius:99px}
-  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-  label.small,.small{font-size:.8rem;color:var(--muted)}
-  .seg{display:inline-flex;background:rgba(8,10,18,.8);border:1px solid var(--line);border-radius:12px;padding:4px}
-  .seg button{border:0;background:transparent;color:var(--muted);cursor:pointer;padding:7px 14px;border-radius:9px;font:inherit;font-size:.88rem;transition:all .15s}
-  .seg button.active{background:linear-gradient(135deg,var(--a),#a45cff);color:#fff;box-shadow:0 6px 18px -6px var(--a)}
-  .seg button:not(.active):hover{color:var(--text)}
-  button:focus-visible,textarea:focus-visible,input:focus-visible,[contenteditable]:focus-visible{outline:2px solid var(--b);outline-offset:2px}
+  /* ---------- shell ---------- */
+  .shell{display:grid;grid-template-columns:232px minmax(0,1fr);height:100vh}
+  .sidebar{background:var(--sidebar);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:14px 10px;gap:4px;min-height:0}
+  .brand{display:flex;align-items:center;gap:10px;padding:4px 8px 16px;font-weight:600;font-size:15px}
+  .brand .mark{width:28px;height:28px;border-radius:8px;background:var(--primary);display:grid;place-items:center;color:#fff}
+  .brand .mark svg{width:17px;height:17px}
+  .nav-label{font-size:11px;font-weight:500;color:var(--faint);text-transform:uppercase;letter-spacing:.06em;padding:12px 10px 6px}
+  .nav a{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:var(--r-ctl);color:var(--muted);font-weight:500;transition:background .12s,color .12s}
+  .nav a:hover{background:var(--hover);color:var(--fg)}
+  .nav a.active{background:var(--active);color:var(--fg)}
+  .nav a.active svg{color:var(--primary)}
+  .nav a .k{margin-left:auto;font-size:11px;color:var(--faint)}
+  .side-foot{margin-top:auto;display:flex;flex-direction:column;gap:2px;border-top:1px solid var(--border);padding-top:10px}
+  .side-foot .nav a{font-size:13px}
+  .side-note{font-size:11.5px;color:var(--faint);padding:8px 10px 0;line-height:1.5}
 
-  textarea{width:100%;min-height:150px;resize:vertical;background:rgba(8,10,18,.85);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:14px;font:inherit;font-size:.96rem;line-height:1.6;transition:border-color .15s}
-  textarea:focus{border-color:var(--a)}
-  textarea.ml{font-family:var(--ml)}
-  textarea.drop{border-color:var(--b);border-style:dashed;background:rgba(34,211,165,.06)}
-  .btn{border:0;cursor:pointer;font:inherit;font-weight:600;padding:11px 20px;border-radius:12px;transition:transform .1s,filter .15s,box-shadow .2s;transform:translateZ(18px)}
-  .btn:active{transform:translateZ(18px) scale(.96)}
+  .main{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:auto}
+  .topbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:14px 28px;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+  .topbar h1{font-size:16px;font-weight:600}
+  .topbar p{color:var(--muted);font-size:13px}
+  .topbar .spacer{flex:1}
+  .btn.menu-btn{display:none}
+  .page{display:none;padding:24px 28px 120px;max-width:1240px;width:100%;margin:0 auto}
+  .page.on{display:block}
+
+  /* ---------- primitives ---------- */
+  .panel{background:var(--card);border:1px solid var(--border);border-radius:var(--r-panel);box-shadow:var(--shadow)}
+  .panel-h{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--border)}
+  .panel-h h2{font-size:13.5px;font-weight:600}
+  .panel-h .sub{color:var(--muted);font-size:12.5px}
+  .panel-b{padding:18px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:34px;padding:0 13px;border-radius:var(--r-ctl);border:1px solid var(--border);background:var(--card);font-weight:500;font-size:13px;cursor:pointer;white-space:nowrap;transition:background .12s,border-color .12s,opacity .12s,transform .08s}
+  .btn:hover:not(:disabled){background:var(--hover);border-color:var(--border-strong)}
+  .btn:active:not(:disabled){transform:scale(.98)}
   .btn:disabled{opacity:.45;cursor:not-allowed}
-  .btn.primary{background:linear-gradient(135deg,var(--a),#a45cff);color:#fff;box-shadow:0 10px 30px -10px var(--a)}
-  .btn.primary:hover:not(:disabled){filter:brightness(1.15)}
-  .btn.ghost{background:rgba(8,10,18,.8);color:var(--text);border:1px solid var(--line)}
-  .btn.ghost:hover:not(:disabled){border-color:var(--a)}
-  .btn.sm{padding:7px 12px;font-size:.82rem;border-radius:10px}
-  .btn.mic{background:linear-gradient(135deg,var(--b),#18b08a);color:#04221a;box-shadow:0 10px 30px -10px var(--b)}
-  .btn.mic.recording{background:var(--danger);color:#fff;animation:pulse 1.4s infinite}
-  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,93,115,.55)}70%{box-shadow:0 0 0 16px rgba(255,93,115,0)}100%{box-shadow:0 0 0 0 rgba(255,93,115,0)}}
-  .hint{font-size:.78rem;color:var(--muted);line-height:1.55}
-  kbd{font-family:inherit;font-size:.72rem;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:#0c0f1a}
-  .status{font-size:.83rem;min-height:1.2em}.status.err{color:var(--danger)}.status.ok{color:var(--b)}
-  #wave{width:100%;height:48px;display:none}#wave.on{display:block}
-  .transcript{background:rgba(8,10,18,.85);border:1px dashed var(--line);border-radius:14px;padding:14px;min-height:140px;max-height:340px;overflow:auto;font-size:.96rem;line-height:1.6;white-space:pre-wrap;word-break:break-word}
-  .transcript:focus{border-color:var(--a);border-style:solid}
-  .transcript.ml{font-family:var(--ml)}
-  .transcript:empty::before{content:"Your speech appears here… you can also type or edit.";color:#4a5168}
-  .interim{color:var(--muted);font-style:italic;min-height:1.2em;font-size:.9rem}
-  .interim.ml{font-family:var(--ml)}
-  .chips{display:flex;gap:8px;flex-wrap:wrap}
-  .chip{font-size:.76rem;padding:5px 11px;border-radius:99px;border:1px solid var(--line);color:var(--muted);background:rgba(8,10,18,.8);cursor:default}
-  button.chip{cursor:pointer;transition:all .15s}button.chip:hover{color:var(--text);border-color:var(--a);transform:translateY(-2px)}
-  .count{margin-left:auto;font-size:.76rem;color:var(--muted)}
-  .toggle{display:inline-flex;align-items:center;gap:8px;font-size:.8rem;color:var(--muted);cursor:pointer}
-  .toggle input{accent-color:var(--a);width:16px;height:16px}
-  details.help summary{cursor:pointer;font-size:.8rem;color:var(--muted)}
-  details.help ul{margin:8px 0 0 18px;font-size:.78rem;color:var(--muted);line-height:1.7}
-  details.help code{color:var(--text);font-family:inherit;background:#0c0f1a;padding:0 5px;border-radius:4px}
+  .btn.primary{background:var(--primary);border-color:transparent;color:var(--primary-fg)}
+  .btn.primary:hover:not(:disabled){background:var(--primary-hover)}
+  .btn.ghost{background:transparent;border-color:transparent;color:var(--muted)}
+  .btn.ghost:hover:not(:disabled){color:var(--fg);background:var(--hover)}
+  .btn.lg{height:40px;padding:0 18px;font-size:14px}
+  .btn.icon{width:34px;padding:0}
+  .btn.danger:hover:not(:disabled){color:var(--danger)}
+  .seg{display:inline-flex;background:var(--field);border:1px solid var(--border);border-radius:var(--r-ctl);padding:3px;gap:2px}
+  .seg button{border:0;background:transparent;color:var(--muted);cursor:pointer;height:28px;padding:0 12px;border-radius:6px;font-size:13px;font-weight:500;transition:all .12s}
+  .seg button:hover{color:var(--fg)}
+  .seg button.active{background:var(--card);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.2),inset 0 0 0 1px var(--border)}
+  .field-label{display:block;font-size:12px;font-weight:500;color:var(--muted);margin-bottom:7px}
+  .stack{display:flex;flex-direction:column;gap:18px}
+  .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .kbd,kbd{font:500 11px var(--font);border:1px solid var(--border);border-bottom-width:2px;border-radius:5px;padding:1px 5px;background:var(--field);color:var(--muted)}
+  .tag{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:500;padding:2px 8px;border-radius:99px;background:var(--field);border:1px solid var(--border);color:var(--muted)}
+  .tag.accent{background:var(--primary-soft);border-color:transparent;color:var(--primary)}
+  .muted{color:var(--muted)}
+  .count{font-size:12px;color:var(--faint);font-variant-numeric:tabular-nums}
+  select{appearance:none;width:100%;height:38px;padding:0 34px 0 12px;border-radius:var(--r-field);border:1px solid var(--border);background:var(--field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239a9ba7' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center;color:var(--fg);font:inherit;font-size:13.5px;cursor:pointer}
+  select:hover{border-color:var(--border-strong)}
 
-  .sliders{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-  .sl{display:flex;flex-direction:column;gap:6px;background:rgba(8,10,18,.6);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
-  .sl span{display:flex;justify-content:space-between;font-size:.76rem;color:var(--muted)}.sl b{color:var(--text);font-weight:600}
-  input[type=range]{accent-color:var(--a);width:100%}
-  @media(max-width:520px){.sliders{grid-template-columns:1fr}}
+  /* sliders */
+  .slider{display:flex;flex-direction:column;gap:8px}
+  .slider .top{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted)}
+  .slider .top b{color:var(--fg);font-weight:500;font-variant-numeric:tabular-nums}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:99px;background:linear-gradient(to right,var(--primary) var(--p,50%),var(--border-strong) var(--p,50%));cursor:pointer}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#fff;border:0;box-shadow:0 0 0 1px rgba(0,0,0,.15),0 1px 3px rgba(0,0,0,.35)}
+  input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:0;box-shadow:0 0 0 1px rgba(0,0,0,.15),0 1px 3px rgba(0,0,0,.35)}
 
-  audio{width:100%;height:40px;border-radius:10px}
-  .readalong{display:none;background:rgba(8,10,18,.85);border:1px solid var(--line);border-radius:14px;padding:14px;max-height:220px;overflow:auto;line-height:1.9;font-size:1rem;white-space:pre-wrap;word-break:break-word}
+  /* ---------- TTS page ---------- */
+  .tts-grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start}
+  .editor{display:flex;flex-direction:column}
+  .editor textarea{display:block;width:100%;min-height:320px;resize:vertical;border:0;background:transparent;color:var(--fg);font:16px/1.75 var(--font);padding:20px 22px;outline:none}
+  .editor textarea.ml{font-family:var(--font-ml)}
+  .editor textarea::placeholder{color:var(--faint)}
+  .editor.drop{outline:2px dashed var(--primary);outline-offset:-6px}
+  .toolbar{display:flex;align-items:center;gap:4px;padding:8px 10px;border-top:1px solid var(--border);flex-wrap:wrap}
+  .toolbar .count{margin-left:auto;padding-right:6px}
+  .samples{display:flex;gap:6px;flex-wrap:wrap;padding:0 22px 16px}
+  .samples button{font-size:12.5px;padding:4px 10px;border-radius:99px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;transition:all .12s}
+  .samples button:hover{color:var(--fg);border-color:var(--border-strong);background:var(--hover)}
+  .voice-card{display:flex;align-items:center;gap:12px;padding:12px;border-radius:var(--r-field);border:1px solid var(--border);background:var(--field)}
+  .avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:15px;color:#fff;flex-shrink:0}
+  .voice-card .n{font-weight:600}
+  .voice-card .d{font-size:12px;color:var(--muted)}
+  .vlist{position:relative;display:flex;flex-direction:column;gap:6px;max-height:300px;overflow:auto;margin:0 -4px;padding:0 4px}
+  .vrow{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 10px;border-radius:var(--r-field);border:1px solid var(--border);background:var(--field);cursor:pointer;text-align:left;width:100%;transition:border-color .12s,background .12s}
+  .vrow:hover{border-color:var(--border-strong)}
+  .vrow.on{border-color:var(--primary);background:var(--primary-soft)}
+  .vrow .avatar{width:32px;height:32px;font-size:13px}
+  .vrow .n{font-weight:600;font-size:13.5px}
+  .vrow .d{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .vrow .info{flex:1;min-width:0}
+  .vrow .btn.icon{width:30px;height:30px}
+  .side-sticky{position:sticky;top:76px}
+
+  .readalong{display:none;padding:18px 22px;max-height:260px;overflow:auto;font-size:16px;line-height:1.9;white-space:pre-wrap;word-break:break-word}
   .readalong.on{display:block}
-  .readalong.ml{font-family:var(--ml)}
-  .readalong .w{cursor:pointer;border-radius:5px;padding:1px 1px;transition:background .12s,color .12s}
-  .readalong .w:hover{background:rgba(124,92,255,.25)}
-  .readalong .w.done{color:#c9cde0}
-  .readalong .w.on{background:linear-gradient(135deg,var(--a),#a45cff);color:#fff;box-shadow:0 4px 14px -4px var(--a)}
-  .readalong .pz{color:var(--b);font-size:.8rem}
-  .history{display:flex;flex-direction:column;gap:6px;margin-top:8px}
-  .history button{display:flex;justify-content:space-between;gap:10px;text-align:left;border:1px solid var(--line);background:rgba(8,10,18,.7);color:var(--text);border-radius:10px;padding:8px 10px;font:inherit;font-size:.82rem;cursor:pointer}
-  .history button:hover{border-color:var(--a)}
-  .history button .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .history button .m{color:var(--muted);white-space:nowrap;font-size:.74rem}
-  footer{text-align:center;padding:10px 20px 40px;color:#565d75;font-size:.78rem}
-  @media(max-width:520px){.wrap{padding:18px 12px 50px}.card{padding:18px}.btn{padding:10px 16px}}
+  .readalong.ml{font-family:var(--font-ml)}
+  .readalong .w{cursor:pointer;border-radius:4px;padding:1px 0;transition:background .1s,color .1s}
+  .readalong .w:hover{background:var(--hover)}
+  .readalong .w.done{color:var(--muted)}
+  .readalong .w.on{background:var(--primary);color:var(--primary-fg)}
+  .readalong .pz{color:var(--primary);font-size:12px}
+
+  /* player bar */
+  .player{position:fixed;left:232px;right:0;bottom:0;z-index:6;display:flex;align-items:center;gap:14px;padding:12px 28px;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(14px);border-top:1px solid var(--border)}
+  .player.hidden{display:none}
+  .play{width:40px;height:40px;border-radius:50%;border:0;background:var(--fg);color:var(--bg);display:grid;place-items:center;cursor:pointer;flex-shrink:0;transition:transform .08s}
+  .play:active{transform:scale(.94)}
+  .play:disabled{opacity:.35;cursor:not-allowed}
+  .play svg{width:18px;height:18px;fill:currentColor;stroke:none}
+  .wave-wrap{flex:1;min-width:0;display:flex;align-items:center;gap:12px}
+  #wave{flex:1;min-width:0;height:44px;cursor:pointer;display:block}
+  .time{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .player .meta{display:flex;flex-direction:column;min-width:0;width:170px}
+  .player .meta b{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .player .meta span{font-size:12px;color:var(--muted)}
+  .spinner{width:16px;height:16px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:spin .7s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* ---------- Dictation page ---------- */
+  .dict-grid{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;align-items:start}
+  .mic-panel{display:flex;flex-direction:column;align-items:center;gap:16px;padding:28px 18px;text-align:center}
+  .mic{width:96px;height:96px;border-radius:50%;border:0;cursor:pointer;background:var(--primary);color:#fff;display:grid;place-items:center;transition:transform .12s,background .12s;position:relative}
+  .mic svg{width:34px;height:34px}
+  .mic:hover:not(:disabled){transform:scale(1.04)}
+  .mic:disabled{opacity:.4;cursor:not-allowed}
+  .mic.rec{background:var(--danger);animation:ring 1.5s infinite}
+  @keyframes ring{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--danger) 50%,transparent)}70%{box-shadow:0 0 0 18px transparent}100%{box-shadow:0 0 0 0 transparent}}
+  .mic-state{font-weight:600}
+  #micwave{width:100%;height:46px;display:block}
+  .transcript{min-height:340px;max-height:60vh;overflow:auto;padding:20px 22px;font-size:16px;line-height:1.75;white-space:pre-wrap;word-break:break-word;outline:none}
+  .transcript.ml{font-family:var(--font-ml)}
+  .transcript:empty::before{content:"Your words appear here as you speak. You can also type or edit.";color:var(--faint)}
+  .interim{padding:0 22px 14px;color:var(--muted);font-style:italic;min-height:1.4em}
+  .interim.ml{font-family:var(--font-ml)}
+  .tips{font-size:12.5px;color:var(--muted);line-height:1.7;padding-left:16px}
+  .tips code{font:12px var(--font);background:var(--field);border:1px solid var(--border);padding:0 5px;border-radius:4px;color:var(--fg)}
+  .switch{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;font-size:13px;cursor:pointer}
+  .switch input{appearance:none;width:34px;height:20px;border-radius:99px;background:var(--border-strong);position:relative;cursor:pointer;transition:background .15s;flex-shrink:0}
+  .switch input::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .15s}
+  .switch input:checked{background:var(--primary)}
+  .switch input:checked::after{transform:translateX(14px)}
+
+  /* ---------- Voices page ---------- */
+  .filters{display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap;align-items:center}
+  .voice-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+  .vcard{padding:16px;display:flex;flex-direction:column;gap:14px;transition:border-color .12s}
+  .vcard:hover{border-color:var(--border-strong)}
+  .vcard.selected{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary)}
+  .vcard .top{display:flex;gap:12px;align-items:center}
+  .vcard .n{font-weight:600;font-size:14.5px}
+  .vcard .d{font-size:12.5px;color:var(--muted)}
+  .vcard .acts{display:flex;gap:8px}
+  .vcard .acts .btn{flex:1}
+
+  /* ---------- History page ---------- */
+  .hist{display:flex;flex-direction:column}
+  .hitem{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--border)}
+  .hitem:last-child{border-bottom:0}
+  .hitem .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}
+  .hitem .m{font-size:12px;color:var(--muted);margin-top:2px}
+  .empty{padding:56px 20px;text-align:center;color:var(--muted)}
+  .empty svg{width:28px;height:28px;margin-bottom:10px;color:var(--faint)}
+  .empty b{display:block;color:var(--fg);font-weight:600;margin-bottom:4px}
+
+  /* toasts */
+  .toasts{position:fixed;right:20px;bottom:86px;z-index:50;display:flex;flex-direction:column;gap:8px;align-items:flex-end;pointer-events:none}
+  .toast{pointer-events:auto;display:flex;align-items:center;gap:9px;max-width:380px;padding:10px 14px;border-radius:10px;background:var(--card);border:1px solid var(--border-strong);box-shadow:0 10px 30px -10px rgba(0,0,0,.5);font-size:13px;animation:tin .18s ease-out}
+  .toast.err svg{color:var(--danger)}.toast.ok svg{color:var(--success)}.toast.info svg{color:var(--primary)}
+  .toast.out{opacity:0;transform:translateY(6px);transition:all .2s}
+  @keyframes tin{from{opacity:0;transform:translateY(8px)}}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+  /* dialog */
+  dialog{margin:auto;border:1px solid var(--border-strong);border-radius:var(--r-panel);background:var(--card);color:var(--fg);padding:0;width:min(440px,92vw);box-shadow:0 30px 80px -20px rgba(0,0,0,.6)}
+  dialog::backdrop{background:rgba(0,0,0,.5);backdrop-filter:blur(2px)}
+  .sc{display:grid;grid-template-columns:1fr auto;gap:10px 16px;font-size:13px;align-items:center}
+
+  @media(max-width:1060px){.tts-grid,.dict-grid{grid-template-columns:1fr}.side-sticky{position:static}}
+  @media(max-width:780px){
+    .shell{grid-template-columns:1fr}
+    .sidebar{position:fixed;inset:0 auto 0 0;width:260px;z-index:40;transform:translateX(-100%);transition:transform .2s;box-shadow:0 0 60px rgba(0,0,0,.5)}
+    .sidebar.open{transform:none}
+    .btn.menu-btn{display:inline-flex}
+    .topbar,.page{padding-left:16px;padding-right:16px}
+    .player{left:0;padding:10px 14px;gap:10px}
+    .player .meta,.player .time{display:none}
+    .topbar p{display:none}
+  }
   @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<canvas id="bg3d"></canvas>
-<nav>
-  <a class="logo" href="/">Voice <span>Studio</span></a>
-  <a class="back" href="/">← Back to home</a>
-</nav>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-wave" viewBox="0 0 24 24"><path d="M2 10v3M6 6v11M10 3v18M14 8v7M18 5v13M22 10v3"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></symbol>
+    <symbol id="i-lib" viewBox="0 0 24 24"><path d="m16 6 4 14M12 6v14M8 8v12M4 4v16"/></symbol>
+    <symbol id="i-hist" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .71-1.53l7-6a2 2 0 0 1 2.58 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5Z"/></symbol>
+    <symbol id="i-pausef" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></symbol>
+    <symbol id="i-dl" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="14" height="14" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M12 18v-6M9 15l3-3 3 3"/></symbol>
+    <symbol id="i-timer" viewBox="0 0 24 24"><path d="M10 2h4M12 14l3-3"/><circle cx="12" cy="14" r="8"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+    <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></symbol>
+  </defs>
+</svg>
 
-<div class="wrap">
-  <header class="hero">
-    <canvas id="orb" aria-hidden="true"></canvas>
-    <h1>Your voice, <span>both ways</span></h1>
-    <p>Free voice-to-text &amp; text-to-speech · English &amp; <span class="ml">മലയാളം</span> · male &amp; female voices</p>
-  </header>
+<div class="shell">
+  <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+    <a class="brand" href="/"><span class="mark"><svg class="i"><use href="#i-wave"/></svg></span>Voice Studio</a>
+    <nav class="nav" aria-label="Workspaces">
+      <div class="nav-label">Create</div>
+      <a href="#tts" data-page="tts"><svg class="i"><use href="#i-volume"/></svg>Text to Speech<span class="k">1</span></a>
+      <a href="#dictate" data-page="dictate"><svg class="i"><use href="#i-mic"/></svg>Dictation<span class="k">2</span></a>
+      <div class="nav-label">Library</div>
+      <a href="#voices" data-page="voices"><svg class="i"><use href="#i-lib"/></svg>Voices<span class="k">3</span></a>
+      <a href="#history" data-page="history"><svg class="i"><use href="#i-hist"/></svg>History<span class="k">4</span></a>
+    </nav>
+    <div class="side-foot nav">
+      <a href="#" id="theme-btn" role="button"><svg class="i" id="theme-ic"><use href="#i-sun"/></svg><span id="theme-label">Light theme</span></a>
+      <a href="#" id="keys-btn" role="button"><svg class="i"><use href="#i-key"/></svg>Shortcuts<span class="k">?</span></a>
+      <a href="/"><svg class="i"><use href="#i-home"/></svg>Home</a>
+      <p class="side-note">Free Microsoft neural voices. Dictation runs in your browser.</p>
+    </div>
+  </aside>
 
-  <main class="grid">
-    <!-- SPEECH TO TEXT -->
-    <section class="card" aria-labelledby="h-stt">
-      <h2 id="h-stt">Voice → Text <span class="badge">Free · Browser</span></h2>
-      <div class="row">
-        <label class="small">Language</label>
-        <div class="seg" id="stt-lang" role="group" aria-label="Recognition language">
-          <button data-lang="en" class="active">English</button>
-          <button data-lang="ml" class="ml">മലയാളം</button>
+  <div class="main" id="main">
+    <header class="topbar">
+      <button class="btn ghost icon menu-btn" id="menu-btn" aria-label="Open menu"><svg class="i"><use href="#i-menu"/></svg></button>
+      <div><h1 id="page-title">Text to Speech</h1><p id="page-sub">Turn text into natural speech</p></div>
+      <div class="spacer"></div>
+      <div id="top-actions" class="row"></div>
+    </header>
+
+    <!-- ================= TEXT TO SPEECH ================= -->
+    <section class="page" id="page-tts" aria-labelledby="page-title">
+      <div class="tts-grid">
+        <div class="stack">
+          <div class="panel editor" id="editor">
+            <textarea id="tts-text" maxlength="10000" aria-label="Text to speak" placeholder="Start typing, paste text, or drop a .txt file. Mixed English and മലയാളം is detected automatically.">Hello! This is a free neural voice. [pause 1] നമസ്കാരം!</textarea>
+            <div class="samples" id="samples" aria-label="Sample phrases"></div>
+            <div class="toolbar">
+              <button class="btn ghost" id="pause-btn" title="Insert a 1-second pause at the cursor"><svg class="i"><use href="#i-timer"/></svg>Insert pause</button>
+              <button class="btn ghost" id="file-btn"><svg class="i"><use href="#i-file"/></svg>Import .txt</button>
+              <input type="file" id="file-in" accept=".txt,text/plain" hidden>
+              <button class="btn ghost danger" id="tts-clear"><svg class="i"><use href="#i-trash"/></svg>Clear</button>
+              <span class="count" id="count">0 / 10,000</span>
+            </div>
+          </div>
+          <div class="panel" id="ra-panel" hidden>
+            <div class="panel-h"><h2>Read along</h2><span class="sub">Click any word to jump to it</span></div>
+            <div class="readalong" id="readalong" aria-label="Read-along text"></div>
+          </div>
         </div>
-        <label class="toggle"><input type="checkbox" id="cmd-toggle" checked> Voice commands</label>
+
+        <aside class="panel side-sticky" aria-label="Voice settings">
+          <div class="panel-h"><h2>Voice settings</h2></div>
+          <div class="panel-b stack">
+            <div>
+              <span class="field-label">Language</span>
+              <div class="seg" id="tts-lang" role="group" aria-label="Voice language">
+                <button data-lang="en" class="active">English</button>
+                <button data-lang="ml" class="ml">മലയാളം</button>
+              </div>
+            </div>
+            <div>
+              <div class="row" style="justify-content:space-between;margin-bottom:7px"><span class="field-label" id="vl-label" style="margin:0">Voice</span><a href="#voices" class="count" style="color:var(--primary)">Browse all</a></div>
+              <div class="vlist" id="voice-list" role="radiogroup" aria-labelledby="vl-label"></div>
+            </div>
+            <div class="slider"><div class="top"><span>Speed</span><b id="rate-v">1.00×</b></div><input type="range" id="rate" min="50" max="200" step="5" value="100" aria-label="Speed"></div>
+            <div class="slider"><div class="top"><span>Pitch</span><b id="pitch-v">0 Hz</b></div><input type="range" id="pitch" min="-50" max="50" step="5" value="0" aria-label="Pitch"></div>
+            <div class="slider"><div class="top"><span>Volume</span><b id="volume-v">0%</b></div><input type="range" id="volume" min="-50" max="50" step="5" value="0" aria-label="Volume"></div>
+            <div class="row" style="justify-content:space-between">
+              <button class="btn ghost" id="reset-btn"><svg class="i"><use href="#i-reset"/></svg>Reset</button>
+              <span class="count"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> to generate</span>
+            </div>
+            <button class="btn primary lg" id="speak-btn"><svg class="i"><use href="#i-sparkle"/></svg>Generate speech</button>
+          </div>
+        </aside>
       </div>
-      <div class="row">
-        <button class="btn mic" id="mic-btn">🎙 Start speaking</button>
-        <button class="btn ghost" id="to-tts-btn" title="Send this text to the Text → Voice box">Read aloud ↗</button>
-      </div>
-      <canvas id="wave" width="600" height="48"></canvas>
-      <div class="transcript" id="transcript" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-multiline="true" aria-label="Transcript"></div>
-      <div class="interim" id="interim" aria-live="polite"></div>
-      <div class="row">
-        <button class="btn ghost sm" id="copy-btn">📋 Copy</button>
-        <button class="btn ghost sm" id="txt-btn">⬇ Save .txt</button>
-        <button class="btn ghost sm" id="clear-btn">🗑 Clear</button>
-        <span class="count" id="stt-count">0 words · 0 chars</span>
-      </div>
-      <details class="help">
-        <summary>Voice commands &amp; tips</summary>
-        <ul>
-          <li>Say <code>comma</code>, <code>full stop</code> / <code>period</code>, <code>question mark</code>, <code>exclamation mark</code>, <code>colon</code>, <code>new line</code>, <code>new paragraph</code>.</li>
-          <li class="ml">മലയാളം: <code>കോമ</code>, <code>ഫുൾ സ്റ്റോപ്പ്</code>, <code>ചോദ്യചിഹ്നം</code>, <code>പുതിയ വരി</code>, <code>പുതിയ ഖണ്ഡിക</code>.</li>
-          <li>It keeps listening through pauses until you press Stop. Press <kbd>Space</kbd> outside a text box to start or stop.</li>
-          <li>Your transcript is saved in this browser automatically. Edit it any time.</li>
-        </ul>
-      </details>
-      <div class="hint" id="stt-hint">Uses your browser's built-in speech recognition (Chrome or Edge).</div>
-      <div class="status" id="stt-status" role="status"></div>
     </section>
 
-    <!-- TEXT TO SPEECH -->
-    <section class="card" aria-labelledby="h-tts">
-      <h2 id="h-tts">Text → Voice <span class="badge">Free · Neural</span></h2>
-      <div class="row">
-        <label class="small">Language</label>
-        <div class="seg" id="tts-lang" role="group" aria-label="Voice language">
-          <button data-lang="en" class="active">English</button>
-          <button data-lang="ml" class="ml">മലയാളം</button>
+    <!-- ================= DICTATION ================= -->
+    <section class="page" id="page-dictate">
+      <div class="dict-grid">
+        <aside class="stack">
+          <div class="panel mic-panel">
+            <button class="mic" id="mic-btn" aria-label="Start dictation"><svg class="i"><use href="#i-mic"/></svg></button>
+            <div><div class="mic-state" id="mic-state">Ready to listen</div><div class="muted" style="font-size:12.5px" id="stt-hint">Press the mic or <kbd>Space</kbd></div></div>
+            <canvas id="micwave" width="520" height="46"></canvas>
+            <div class="seg" id="stt-lang" role="group" aria-label="Recognition language">
+              <button data-lang="en" class="active">English</button>
+              <button data-lang="ml" class="ml">മലയാളം</button>
+            </div>
+            <label class="switch">Voice commands<input type="checkbox" id="cmd-toggle" checked></label>
+          </div>
+          <div class="panel">
+            <div class="panel-h"><h2>Voice commands</h2></div>
+            <div class="panel-b">
+              <ul class="tips">
+                <li>Say <code>comma</code>, <code>full stop</code>, <code>question mark</code>, <code>exclamation mark</code>, <code>colon</code>.</li>
+                <li>Say <code>new line</code> or <code>new paragraph</code> to break lines.</li>
+                <li class="ml">മലയാളം: <code>കോമ</code>, <code>ഫുൾ സ്റ്റോപ്പ്</code>, <code>ചോദ്യചിഹ്നം</code>, <code>പുതിയ വരി</code>, <code>പുതിയ ഖണ്ഡിക</code>.</li>
+                <li>Keeps listening through pauses until you stop. Saved in this browser automatically.</li>
+              </ul>
+            </div>
+          </div>
+        </aside>
+        <div class="panel">
+          <div class="panel-h"><h2>Transcript</h2><span class="count" id="stt-count" style="margin-left:auto">0 words</span></div>
+          <div class="transcript" id="transcript" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-multiline="true" aria-label="Transcript"></div>
+          <div class="interim" id="interim" aria-live="polite"></div>
+          <div class="toolbar">
+            <button class="btn ghost" id="copy-btn"><svg class="i"><use href="#i-copy"/></svg>Copy</button>
+            <button class="btn ghost" id="txt-btn"><svg class="i"><use href="#i-dl"/></svg>Save .txt</button>
+            <button class="btn ghost danger" id="clear-btn"><svg class="i"><use href="#i-trash"/></svg>Clear</button>
+            <button class="btn" id="to-tts-btn" style="margin-left:auto">Read aloud<svg class="i"><use href="#i-send"/></svg></button>
+          </div>
         </div>
-        <label class="small">Voice</label>
-        <div class="seg" id="tts-gender" role="group" aria-label="Voice gender">
-          <button data-gender="female" class="active">♀ Female</button>
-          <button data-gender="male">♂ Male</button>
-        </div>
       </div>
-      <div class="sliders">
-        <label class="sl"><span>Speed <b id="rate-v">1.00×</b></span><input type="range" id="rate" min="50" max="200" step="5" value="100"></label>
-        <label class="sl"><span>Pitch <b id="pitch-v">0 Hz</b></span><input type="range" id="pitch" min="-50" max="50" step="5" value="0"></label>
-        <label class="sl"><span>Volume <b id="volume-v">0%</b></span><input type="range" id="volume" min="-50" max="50" step="5" value="0"></label>
-      </div>
-      <div class="chips" id="samples" aria-label="Sample phrases"></div>
-      <textarea id="tts-text" maxlength="10000" placeholder="Type, paste, or drop a .txt file here. Mixed English + മലയാളം is detected automatically…">Hello! This is a free neural voice. [pause 1] നമസ്കാരം!</textarea>
-      <div class="row">
-        <button class="btn ghost sm" id="pause-btn" title="Insert a 1-second pause at the cursor">⏸ Insert pause</button>
-        <button class="btn ghost sm" id="file-btn">📄 Open .txt</button>
-        <input type="file" id="file-in" accept=".txt,text/plain" hidden>
-        <button class="btn ghost sm" id="reset-btn" title="Reset speed, pitch and volume">↺ Reset voice</button>
-        <span class="count" id="count">0 / 10,000</span>
-      </div>
-      <div class="row">
-        <button class="btn primary" id="speak-btn">🔊 Speak</button>
-        <button class="btn ghost" id="download-btn" disabled>⬇ Download MP3</button>
-        <span class="chips" id="voice-chip"></span>
-      </div>
-      <audio id="player" controls></audio>
-      <div class="readalong" id="readalong" aria-label="Read-along text. Click a word to jump to it."></div>
-      <div class="status" id="tts-status" role="status"></div>
-      <details class="help" id="history-box">
-        <summary>Recent (<span id="history-n">0</span>)</summary>
-        <div class="history" id="history"></div>
-      </details>
     </section>
-  </main>
+
+    <!-- ================= VOICES ================= -->
+    <section class="page" id="page-voices">
+      <div class="filters">
+        <div class="seg" id="vf-lang" role="group" aria-label="Filter by language">
+          <button data-v="all" class="active">All</button><button data-v="en">English</button><button data-v="ml" class="ml">മലയാളം</button>
+        </div>
+        <div class="seg" id="vf-gender" role="group" aria-label="Filter by gender">
+          <button data-v="all" class="active">Any</button><button data-v="female">Female</button><button data-v="male">Male</button>
+        </div>
+        <span class="count" id="vf-count" style="margin-left:auto"></span>
+      </div>
+      <div class="voice-grid" id="voice-grid"></div>
+    </section>
+
+    <!-- ================= HISTORY ================= -->
+    <section class="page" id="page-history">
+      <div class="panel"><div class="hist" id="history"></div></div>
+    </section>
+  </div>
 </div>
-<footer>Free Microsoft neural voices (edge-tts) · speech recognition runs in your browser</footer>
+
+<!-- player bar -->
+<div class="player hidden" id="player-bar" aria-label="Audio player">
+  <button class="play" id="play-btn" aria-label="Play"><svg><use href="#i-play" id="play-ic"/></svg></button>
+  <div class="meta"><b id="pl-title">Untitled</b><span id="pl-sub"></span></div>
+  <div class="wave-wrap">
+    <span class="time" id="t-cur">0:00</span>
+    <canvas id="wave" aria-label="Waveform. Click to seek."></canvas>
+    <span class="time" id="t-dur">0:00</span>
+  </div>
+  <button class="btn" id="download-btn"><svg class="i"><use href="#i-dl"/></svg><span>MP3</span></button>
+</div>
+<audio id="player" preload="auto"></audio>
+
+<dialog id="keys">
+  <div class="panel-h"><h2>Keyboard shortcuts</h2></div>
+  <div class="panel-b">
+    <div class="sc">
+      <span>Generate speech</span><span><kbd>Ctrl</kbd> + <kbd>Enter</kbd></span>
+      <span>Play / pause audio</span><span><kbd>Space</kbd></span>
+      <span>Start / stop dictation</span><span><kbd>Space</kbd> on Dictation</span>
+      <span>Switch workspace</span><span><kbd>1</kbd> – <kbd>4</kbd></span>
+      <span>Show shortcuts</span><span><kbd>?</kbd></span>
+    </div>
+    <div class="row" style="justify-content:flex-end;margin-top:18px"><button class="btn" onclick="this.closest('dialog').close()">Close</button></div>
+  </div>
+</dialog>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
 
 <script>
   const $ = (id) => document.getElementById(id);
@@ -203,26 +437,63 @@
     get: (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
     set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
   };
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const icon = (name) => `<svg class="i"><use href="#i-${name}"/></svg>`;
+
+  /* ================= toasts ================= */
+  function toast(msg, kind = "info", ms = 3200) {
+    const el = document.createElement("div");
+    el.className = `toast ${kind}`; el.setAttribute("role", kind === "err" ? "alert" : "status");
+    el.innerHTML = icon(kind === "err" ? "alert" : kind === "ok" ? "check" : "info") + `<span>${esc(msg)}</span>`;
+    $("toasts").appendChild(el);
+    setTimeout(() => { el.classList.add("out"); setTimeout(() => el.remove(), 220); }, ms);
+  }
+
+  /* ================= segmented controls ================= */
   function setActive(el, btn) {
     [...el.querySelectorAll("button")].forEach((b) => { b.classList.toggle("active", b === btn); b.setAttribute("aria-pressed", b === btn); });
   }
   function seg(id, onPick) {
     const el = $(id);
-    el.addEventListener("click", (e) => {
-      const btn = e.target.closest("button"); if (!btn) return;
-      setActive(el, btn); onPick(btn.dataset);
-    });
+    el.addEventListener("click", (e) => { const btn = e.target.closest("button"); if (!btn) return; setActive(el, btn); onPick(btn.dataset); });
   }
-  // select a segmented-control button by data attribute without a click
-  function pick(id, key, value) {
-    const el = $(id), btn = el.querySelector(`button[data-${key}="${value}"]`);
-    if (btn) btn.click();
-  }
+  function pick(id, key, value) { const btn = $(id).querySelector(`button[data-${key}="${value}"]`); if (btn) btn.click(); }
   function download(blob, name) {
     const a = document.createElement("a"), url = URL.createObjectURL(blob);
-    a.href = url; a.download = name; a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    a.href = url; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
+  const typing = (t = document.activeElement) => t && (/^(TEXTAREA|INPUT|SELECT)$/.test(t.tagName) || t.isContentEditable);
+
+  /* ================= theme ================= */
+  function applyTheme(t) {
+    document.documentElement.classList.remove("dark", "light"); document.documentElement.classList.add(t);
+    $("theme-ic").innerHTML = `<use href="#i-${t === "dark" ? "sun" : "moon"}"/>`;
+    $("theme-label").textContent = t === "dark" ? "Light theme" : "Dark theme";
+    store.set("vs.theme", t); drawWave();
+  }
+  $("theme-btn").addEventListener("click", (e) => { e.preventDefault(); applyTheme(document.documentElement.classList.contains("dark") ? "light" : "dark"); });
+
+  /* ================= routing ================= */
+  const PAGES = {
+    tts: ["Text to Speech", "Turn text into natural speech"],
+    dictate: ["Dictation", "Speak and watch your words appear"],
+    voices: ["Voices", "Browse and preview every available voice"],
+    history: ["History", "Your recent generations, saved in this browser"],
+  };
+  let page = "tts";
+  function route() {
+    page = (location.hash.slice(1) in PAGES) ? location.hash.slice(1) : "tts";
+    document.querySelectorAll(".page").forEach((p) => p.classList.toggle("on", p.id === "page-" + page));
+    document.querySelectorAll(".nav a[data-page]").forEach((a) => { const on = a.dataset.page === page; a.classList.toggle("active", on); on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"); });
+    $("page-title").textContent = PAGES[page][0]; $("page-sub").textContent = PAGES[page][1];
+    $("top-actions").innerHTML = page === "history" ? `<button class="btn ghost danger" id="hist-clear">${icon("trash")}Clear history</button>` : "";
+    if (page === "history") { $("hist-clear").onclick = clearHistory; renderHistory(); }
+    if (page === "voices" && typeof voiceId !== "undefined") renderVoices();
+    $("sidebar").classList.remove("open");
+    document.title = PAGES[page][0] + " · Voice Studio";
+  }
+  addEventListener("hashchange", route);
+  $("menu-btn").addEventListener("click", () => $("sidebar").classList.toggle("open"));
 
   /* ================= VOICE COMMANDS ================= */
   const COMMANDS = {
@@ -237,65 +508,54 @@
       [/ഫുൾ ?സ്റ്റോപ്പ്/g, "."], [/കോമ/g, ","], [/ചോദ്യ ?ചിഹ്നം/g, "?"],
     ],
   };
-  // Turn spoken commands into punctuation. atSentenceStart => capitalize the first letter.
   function applyCommands(text, lang = "en", atSentenceStart = true) {
     let s = text;
     for (const [re, rep] of COMMANDS[lang] || []) s = s.replace(re, rep);
-    s = s.replace(/[ \t]+([,.?!:])/g, "$1")          // no space before punctuation
-         .replace(/([,.?!:])(?=[^\s,.?!:])/g, "$1 ")  // one space after it
-         .replace(/[ \t]*\n[ \t]*/g, "\n")
-         .replace(/[ \t]{2,}/g, " ");
+    s = s.replace(/[ \t]+([,.?!:])/g, "$1").replace(/([,.?!:])(?=[^\s,.?!:])/g, "$1 ").replace(/[ \t]*\n[ \t]*/g, "\n").replace(/[ \t]{2,}/g, " ");
     if (lang === "en") {
       s = s.replace(/([.?!]\s+|\n)([a-z])/g, (_, p, c) => p + c.toUpperCase());
       if (atSentenceStart) s = s.replace(/^(\s*)([a-z])/, (_, p, c) => p + c.toUpperCase());
     }
     return s;
   }
-  // Append a newly recognized piece to existing text with sensible spacing/capitalization.
   function appendPiece(prev, raw, lang, useCommands) {
     const piece0 = raw.trim(); if (!piece0) return prev;
     const atStart = !prev.trim() || /[.?!]\s*$|\n\s*$/.test(prev);
-    const piece = useCommands ? applyCommands(piece0, lang, atStart)
-                              : (atStart && lang === "en" ? piece0[0].toUpperCase() + piece0.slice(1) : piece0);
+    const piece = useCommands ? applyCommands(piece0, lang, atStart) : (atStart && lang === "en" ? piece0[0].toUpperCase() + piece0.slice(1) : piece0);
     if (!prev) return piece.replace(/^\s+/, "");
     const glue = /\s$/.test(prev) || /^[\s,.?!:]/.test(piece) ? "" : " ";
     return prev + glue + piece;
   }
-  window.applyCommands = applyCommands; window.appendPiece = appendPiece; // handy for testing
+  window.applyCommands = applyCommands; window.appendPiece = appendPiece;
 
-  /* ================= SPEECH TO TEXT ================= */
+  /* ================= DICTATION ================= */
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  let sttLang = store.get("vs.sttLang", "en"), recognition = null, recording = false, wantListening = false;
-  const transcript = $("transcript"), interimEl = $("interim"), micBtn = $("mic-btn"), sttStatus = $("stt-status");
-  const setSttStatus = (m, c = "") => { sttStatus.textContent = m; sttStatus.className = "status " + c; };
+  let sttLang = store.get("vs.sttLang", "en"), recognition = null, recording = false, wantListening = false, sttError = false;
+  const transcript = $("transcript"), interimEl = $("interim"), micBtn = $("mic-btn");
   const getTranscript = () => transcript.innerText.replace(/\n$/, "");
   function saveTranscript() {
-    store.set("vs.transcript", getTranscript());
-    const t = getTranscript(), words = t.trim() ? t.trim().split(/\s+/).length : 0;
+    const t = getTranscript(); store.set("vs.transcript", t);
+    const words = t.trim() ? t.trim().split(/\s+/).length : 0;
     $("stt-count").textContent = `${words} word${words === 1 ? "" : "s"} · ${t.length} chars`;
   }
   transcript.textContent = store.get("vs.transcript", "");
-  transcript.addEventListener("input", saveTranscript);
-  saveTranscript();
-
+  transcript.addEventListener("input", saveTranscript); saveTranscript();
   $("cmd-toggle").checked = store.get("vs.commands", true);
   $("cmd-toggle").addEventListener("change", (e) => store.set("vs.commands", e.target.checked));
-
   seg("stt-lang", (d) => {
     sttLang = d.lang; store.set("vs.sttLang", sttLang);
     transcript.classList.toggle("ml", sttLang === "ml"); interimEl.classList.toggle("ml", sttLang === "ml");
-    if (recording) recognition.stop(); // onend restarts it in the new language
+    if (recording) recognition.stop();
   });
   pick("stt-lang", "lang", sttLang);
+  const setMicState = (t) => $("mic-state").textContent = t;
 
   if (!SR) {
-    micBtn.disabled = true;
-    $("stt-hint").textContent = "Speech recognition isn't available in this browser. Use Chrome or Edge (and allow microphone access). You can still type here.";
+    micBtn.disabled = true; setMicState("Dictation unavailable");
+    $("stt-hint").textContent = "Use Chrome or Edge for speech recognition. You can still type.";
   } else {
-    recognition = new SR();
-    recognition.continuous = true;
-    recognition.interimResults = true;
-    recognition.onstart = () => { recording = true; setSttStatus("Listening… speak now", "ok"); };
+    recognition = new SR(); recognition.continuous = true; recognition.interimResults = true;
+    recognition.onstart = () => { recording = true; setMicState("Listening…"); };
     recognition.onresult = (ev) => {
       let interim = "", text = getTranscript(), changed = false;
       for (let i = ev.resultIndex; i < ev.results.length; i++) {
@@ -307,118 +567,187 @@
       interimEl.textContent = interim;
     };
     recognition.onerror = (e) => {
-      if (e.error === "no-speech" || e.error === "aborted") return; // harmless while we keep listening
+      if (e.error === "no-speech" || e.error === "aborted") return;
       const map = {
         "not-allowed": "Microphone permission was blocked. Allow it in the address bar.",
-        "network": "Network error: speech recognition needs an internet connection.",
+        "network": "Speech recognition needs an internet connection.",
         "audio-capture": "No microphone found.",
-        "language-not-supported": "This browser doesn't support that language for dictation.",
+        "language-not-supported": "This browser can't dictate in that language.",
       };
-      wantListening = false;
-      setSttStatus(map[e.error] || ("Error: " + e.error), "err");
+      wantListening = false; sttError = true; toast(map[e.error] || "Dictation error: " + e.error, "err", 5000);
     };
     recognition.onend = () => {
       recording = false; interimEl.textContent = "";
-      if (wantListening) { // Chrome stops after silence: keep going until the user presses Stop
-        recognition.lang = sttLang === "ml" ? "ml-IN" : "en-IN";
-        try { recognition.start(); return; } catch (_) {}
-      }
-      wantListening = false;
-      micBtn.classList.remove("recording"); micBtn.textContent = "🎙 Start speaking";
-      stopWave();
-      if (!sttStatus.classList.contains("err")) setSttStatus("Stopped. Transcript saved.");
+      if (wantListening) { recognition.lang = sttLang === "ml" ? "ml-IN" : "en-IN"; try { recognition.start(); return; } catch (_) {} }
+      wantListening = false; micBtn.classList.remove("rec"); micBtn.setAttribute("aria-label", "Start dictation");
+      stopMicWave(); setMicState(sttError ? "Stopped" : "Stopped · transcript saved"); sttError = false;
     };
     micBtn.addEventListener("click", toggleMic);
   }
   function toggleMic() {
     if (!recognition) return;
     if (wantListening) { wantListening = false; recognition.stop(); return; }
-    wantListening = true;
-    recognition.lang = sttLang === "ml" ? "ml-IN" : "en-IN";
-    micBtn.classList.add("recording"); micBtn.textContent = "⏹ Stop"; setSttStatus("");
-    startWave();
-    try { recognition.start(); } catch (_) {}
+    wantListening = true; recognition.lang = sttLang === "ml" ? "ml-IN" : "en-IN";
+    micBtn.classList.add("rec"); micBtn.setAttribute("aria-label", "Stop dictation"); setMicState("Starting…");
+    startMicWave(); try { recognition.start(); } catch (_) {}
   }
-  addEventListener("keydown", (e) => {
-    const t = document.activeElement;
-    if (e.code === "Space" && !/^(TEXTAREA|INPUT|BUTTON|AUDIO|SUMMARY)$/.test(t.tagName) && !t.isContentEditable) { e.preventDefault(); toggleMic(); }
-  });
-
   $("clear-btn").addEventListener("click", () => {
     if (getTranscript().trim() && !confirm("Clear the whole transcript?")) return;
-    transcript.textContent = ""; saveTranscript(); setSttStatus("");
+    transcript.textContent = ""; saveTranscript();
   });
   $("copy-btn").addEventListener("click", async () => {
-    if (!getTranscript().trim()) return setSttStatus("Nothing to copy yet.", "err");
-    try { await navigator.clipboard.writeText(getTranscript()); setSttStatus("Copied.", "ok"); } catch { setSttStatus("Copy failed.", "err"); }
+    if (!getTranscript().trim()) return toast("Nothing to copy yet.", "err");
+    try { await navigator.clipboard.writeText(getTranscript()); toast("Copied to clipboard.", "ok"); } catch { toast("Copy failed.", "err"); }
   });
   $("txt-btn").addEventListener("click", () => {
-    if (!getTranscript().trim()) return setSttStatus("Nothing to save yet.", "err");
+    if (!getTranscript().trim()) return toast("Nothing to save yet.", "err");
     download(new Blob([getTranscript()], { type: "text/plain;charset=utf-8" }), `transcript-${new Date().toISOString().slice(0, 10)}.txt`);
   });
 
-  /* waveform */
-  const wave = $("wave");
-  let waveCtx, audioCtx, analyser, micStream, rafId;
-  async function startWave() {
-    wave.classList.add("on"); waveCtx = wave.getContext("2d");
+  /* mic level meter */
+  const micwave = $("micwave"), mctx = micwave.getContext("2d");
+  let audioCtx, analyser, micStream, micRaf;
+  function idleMic() {
+    const w = micwave.width, h = micwave.height; mctx.clearRect(0, 0, w, h);
+    mctx.fillStyle = getComputedStyle(document.body).getPropertyValue("--border-strong");
+    const bars = 40, bw = w / bars; for (let i = 0; i < bars; i++) mctx.fillRect(i * bw + 3, h / 2 - 1.5, bw - 6, 3);
+  }
+  async function startMicWave() {
     try {
       micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
       if (!wantListening) { micStream.getTracks().forEach((t) => t.stop()); return; }
       audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       analyser = audioCtx.createAnalyser(); analyser.fftSize = 128;
       audioCtx.createMediaStreamSource(micStream).connect(analyser);
-      drawWave();
+      const data = new Uint8Array(analyser.frequencyBinCount), w = micwave.width, h = micwave.height;
+      const color = getComputedStyle(document.body).getPropertyValue("--primary");
+      (function frame() {
+        if (!analyser) return;
+        analyser.getByteFrequencyData(data); mctx.clearRect(0, 0, w, h); mctx.fillStyle = color;
+        const bars = 40, bw = w / bars;
+        for (let i = 0; i < bars; i++) { const v = data[Math.floor(i * data.length / bars)] / 255, bh = Math.max(3, v * h); mctx.fillRect(i * bw + 3, (h - bh) / 2, bw - 6, bh); }
+        micRaf = requestAnimationFrame(frame);
+      })();
     } catch (_) {}
   }
-  function drawWave() {
-    const data = new Uint8Array(analyser.frequencyBinCount), w = wave.width, h = wave.height;
-    (function frame() {
-      if (!analyser) return;
-      analyser.getByteFrequencyData(data); waveCtx.clearRect(0, 0, w, h);
-      const bars = 40, bw = w / bars;
-      for (let i = 0; i < bars; i++) {
-        const v = data[Math.floor(i * data.length / bars)] / 255, bh = Math.max(3, v * h);
-        waveCtx.fillStyle = `hsl(${160 + v * 120}, 80%, ${45 + v * 25}%)`;
-        waveCtx.fillRect(i * bw + 2, (h - bh) / 2, bw - 4, bh);
-      }
-      rafId = requestAnimationFrame(frame);
-    })();
-  }
-  function stopWave() {
-    wave.classList.remove("on"); cancelAnimationFrame(rafId);
+  function stopMicWave() {
+    cancelAnimationFrame(micRaf);
     micStream && micStream.getTracks().forEach((t) => t.stop());
     audioCtx && audioCtx.close().catch(() => {});
-    micStream = audioCtx = analyser = null;
-    waveCtx && waveCtx.clearRect(0, 0, wave.width, wave.height);
+    micStream = audioCtx = analyser = null; idleMic();
+  }
+  idleMic();
+
+  /* ================= VOICES ================= */
+  // fallback list; replaced by /api/voices on load
+  let CATALOG = [
+    { id: "en-IN-NeerjaNeural", name: "Ananya", lang: "en", gender: "female", accent: "Indian English", style: "Warm and friendly" },
+    { id: "en-IN-PrabhatNeural", name: "Arjun", lang: "en", gender: "male", accent: "Indian English", style: "Calm and confident" },
+    { id: "en-US-AriaNeural", name: "Olivia", lang: "en", gender: "female", accent: "American English", style: "Bright and expressive" },
+    { id: "en-US-JennyNeural", name: "Harper", lang: "en", gender: "female", accent: "American English", style: "Conversational" },
+    { id: "en-US-GuyNeural", name: "Mason", lang: "en", gender: "male", accent: "American English", style: "Deep and steady" },
+    { id: "en-US-AndrewNeural", name: "Ethan", lang: "en", gender: "male", accent: "American English", style: "Natural and relaxed" },
+    { id: "en-GB-SoniaNeural", name: "Charlotte", lang: "en", gender: "female", accent: "British English", style: "Polished and clear" },
+    { id: "en-GB-RyanNeural", name: "Oliver", lang: "en", gender: "male", accent: "British English", style: "Crisp and articulate" },
+    { id: "en-AU-NatashaNeural", name: "Matilda", lang: "en", gender: "female", accent: "Australian English", style: "Upbeat and warm" },
+    { id: "en-AU-WilliamNeural", name: "Jack", lang: "en", gender: "male", accent: "Australian English", style: "Easygoing" },
+    { id: "ml-IN-SobhanaNeural", name: "Meera", lang: "ml", gender: "female", accent: "Malayalam", style: "Soft and warm" },
+    { id: "ml-IN-MidhunNeural", name: "Anand", lang: "ml", gender: "male", accent: "Malayalam", style: "Clear and steady" },
+  ];
+  let DEFAULTS_BY = { en: { female: "en-IN-NeerjaNeural", male: "en-IN-PrabhatNeural" }, ml: { female: "ml-IN-SobhanaNeural", male: "ml-IN-MidhunNeural" } };
+  const HUES = ["#d4628f", "#7c6cf0", "#2fa58a", "#e08a3c", "#4b8fe0", "#c0559e", "#5aa34d", "#d0644a"];
+  const voiceById = (id) => CATALOG.find((v) => v.id === id);
+  const avatar = (v) => `<span class="avatar" style="background:${HUES[CATALOG.indexOf(v) % HUES.length]}">${esc(v.name[0])}</span>`;
+  const voiceLabel = (v) => `${v.name} · ${v.gender === "female" ? "Female" : "Male"}`;
+
+  const SAMPLE_LINE = { en: (n) => `Hi, I'm ${n}. This is how I sound in Voice Studio.`, ml: (n) => `നമസ്കാരം, ഞാൻ ${n}. വോയ്സ് സ്റ്റുഡിയോയിലേക്ക് സ്വാഗതം.` };
+  const previewAudio = new Audio(), previewCache = {};
+  let previewing = null;
+  async function preview(v, btn) {
+    if (previewing === v.id && !previewAudio.paused) { previewAudio.pause(); return; }
+    previewing = v.id; previewAudio.pause(); player.pause();
+    const label = btn.innerHTML; btn.innerHTML = btn.classList.contains("icon") ? `<span class="spinner"></span>` : `<span class="spinner"></span>Loading`; btn.disabled = true;
+    try {
+      if (!previewCache[v.id]) {
+        const res = await fetch("/api/speak", { method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: SAMPLE_LINE[v.lang](v.name), language: v.lang, gender: v.gender, voice: v.id }) });
+        if (!res.ok) throw new Error(await errMsg(res));
+        previewCache[v.id] = URL.createObjectURL(await res.blob());
+      }
+      previewAudio.src = previewCache[v.id]; await previewAudio.play();
+    } catch (err) { toast(err.message || "Preview failed.", "err"); }
+    finally { btn.innerHTML = label; btn.disabled = false; }
   }
 
+  let vf = { lang: "all", gender: "all" };
+  function renderVoices() {
+    const list = CATALOG.filter((v) => (vf.lang === "all" || v.lang === vf.lang) && (vf.gender === "all" || v.gender === vf.gender));
+    $("vf-count").textContent = `${list.length} voice${list.length === 1 ? "" : "s"}`;
+    $("voice-grid").innerHTML = list.map((v) => `
+      <article class="panel vcard${v.id === voiceId ? " selected" : ""}" data-id="${v.id}">
+        <div class="top">${avatar(v)}<div><div class="n">${esc(v.name)}</div><div class="d">${esc(v.accent)} · ${v.gender === "female" ? "Female" : "Male"}</div></div></div>
+        ${v.style ? `<div class="d" style="margin-top:-4px">${esc(v.style)}</div>` : ""}
+        <div class="row"><span class="tag ${v.lang === "ml" ? "ml" : ""}">${v.lang === "ml" ? "മലയാളം" : "English"}</span><span class="tag">Neural</span>${v.id === voiceId ? '<span class="tag accent">In use</span>' : ""}</div>
+        <div class="acts"><button class="btn" data-act="preview">${icon("play")}Preview</button><button class="btn ${v.id === voiceId ? "" : "primary"}" data-act="use">${v.id === voiceId ? "Selected" : "Use voice"}</button></div>
+      </article>`).join("");
+  }
+  $("voice-grid").addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-act]"); if (!btn) return;
+    const v = voiceById(btn.closest(".vcard").dataset.id);
+    if (btn.dataset.act === "preview") preview(v, btn);
+    else { selectVoice(v.id); toast(`${v.name} is now your voice.`, "ok"); location.hash = "tts"; }
+  });
+  seg("vf-lang", (d) => { vf.lang = d.v; renderVoices(); });
+  seg("vf-gender", (d) => { vf.gender = d.v; renderVoices(); });
+
   /* ================= TEXT TO SPEECH ================= */
-  let MAX = 10000; // replaced by the server's limit on load (see /api/limits)
-  let ttsLang = "en", ttsGender = "female", audioUrl = null, marks = [], spans = [];
-  const ttsText = $("tts-text"), speakBtn = $("speak-btn"), ttsStatus = $("tts-status"),
-        player = $("player"), downloadBtn = $("download-btn"), voiceChip = $("voice-chip"), readalong = $("readalong");
-  const VOICE_LABELS = {
-    en: { female: "English ♀ Female", male: "English ♂ Male" },
-    ml: { female: "മലയാളം ♀ Female", male: "മലയാളം ♂ Male" },
-  };
+  let MAX = 10000;
+  let ttsLang = "en", voiceId = store.get("vs.voice", "en-IN-NeerjaNeural"), lastVoice = store.get("vs.lastVoice", {});
+  let audioUrl = null, audioMeta = null, marks = [], spans = [];
+  const ttsText = $("tts-text"), speakBtn = $("speak-btn"), player = $("player"), readalong = $("readalong");
   const SAMPLES = {
     en: ["Welcome to Voice Studio.", "The quick brown fox jumps over the lazy dog.", "Good morning! [pause 1] Have a wonderful day."],
     ml: ["നമസ്കാരം, സുഖമാണോ?", "വോയ്സ് സ്റ്റുഡിയോയിലേക്ക് സ്വാഗതം.", "ഇന്ന് നല്ല ദിവസമായിരിക്കട്ടെ."],
   };
-  const setTtsStatus = (m, c = "") => { ttsStatus.textContent = m; ttsStatus.className = "status " + c; };
 
-  function refreshTts() {
-    voiceChip.innerHTML = `<span class="chip${ttsLang === "ml" ? " ml" : ""}">${VOICE_LABELS[ttsLang][ttsGender]}</span>`;
-    ttsText.classList.toggle("ml", ttsLang === "ml");
-    const s = $("samples"); s.innerHTML = "";
-    SAMPLES[ttsLang].forEach((t) => {
-      const b = document.createElement("button"); b.className = "chip" + (ttsLang === "ml" ? " ml" : ""); b.textContent = t; b.type = "button";
-      b.onclick = () => { ttsText.value = t; onTextChange(false); }; s.appendChild(b);
-    });
+  function selectVoice(id) {
+    const v = voiceById(id) || voiceById(DEFAULTS_BY.en.female); voiceId = v.id;
+    lastVoice[v.lang] = v.id; store.set("vs.voice", voiceId); store.set("vs.lastVoice", lastVoice);
+    if (ttsLang !== v.lang) { ttsLang = v.lang; setActive($("tts-lang"), $("tts-lang").querySelector(`[data-lang="${v.lang}"]`)); }
+    refreshTts();
   }
-  seg("tts-lang", (d) => { ttsLang = d.lang; refreshTts(); });
-  seg("tts-gender", (d) => { ttsGender = d.gender; refreshTts(); });
+  function refreshTts() {
+    const v = voiceById(voiceId);
+    $("voice-list").innerHTML = CATALOG.filter((x) => x.lang === ttsLang).map((x) => `
+      <div class="vrow${x.id === v.id ? " on" : ""}" role="radio" tabindex="0" aria-checked="${x.id === v.id}" data-id="${x.id}">
+        ${avatar(x)}<div class="info"><div class="n">${esc(x.name)}</div><div class="d">${esc(x.accent)} · ${x.gender === "female" ? "Female" : "Male"}${x.style ? " · " + esc(x.style) : ""}</div></div>
+        <button class="btn ghost icon" data-act="preview" aria-label="Preview ${esc(x.name)}" title="Preview">${icon("play")}</button>
+      </div>`).join("");
+    // keep the selected voice visible inside the list without scrolling the page
+    const list = $("voice-list"), on = list.querySelector(".vrow.on");
+    if (on && (on.offsetTop < list.scrollTop || on.offsetTop + on.offsetHeight > list.scrollTop + list.clientHeight)) list.scrollTop = on.offsetTop - 6;
+    ttsText.classList.toggle("ml", ttsLang === "ml");
+    $("samples").innerHTML = "";
+    SAMPLES[ttsLang].forEach((t) => {
+      const b = document.createElement("button"); b.type = "button"; b.textContent = t; if (ttsLang === "ml") b.className = "ml";
+      b.onclick = () => { ttsText.value = t; onTextChange(false); ttsText.focus(); }; $("samples").appendChild(b);
+    });
+    if (page === "voices") renderVoices();
+  }
+  seg("tts-lang", (d) => {
+    ttsLang = d.lang;
+    const cur = voiceById(voiceId), keepGender = cur ? cur.gender : "female";
+    selectVoice(lastVoice[ttsLang] || DEFAULTS_BY[ttsLang][keepGender]);
+  });
+  $("voice-list").addEventListener("click", (e) => {
+    const row = e.target.closest(".vrow"); if (!row) return;
+    const btn = e.target.closest("button[data-act=preview]");
+    if (btn) preview(voiceById(row.dataset.id), btn); else selectVoice(row.dataset.id);
+  });
+  $("voice-list").addEventListener("keydown", (e) => {
+    const row = e.target.closest(".vrow"); if (!row || e.target !== row) return;
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); selectVoice(row.dataset.id); $("voice-list").querySelector(`[data-id="${row.dataset.id}"]`).focus(); }
+  });
 
   /* sliders */
   const sliders = {
@@ -426,89 +755,80 @@
     pitch: { el: $("pitch"), out: $("pitch-v"), fmt: (v) => (v > 0 ? "+" : "") + v + " Hz", api: (v) => (v >= 0 ? "+" : "") + v + "Hz" },
     volume: { el: $("volume"), out: $("volume-v"), fmt: (v) => (v > 0 ? "+" : "") + v + "%", api: (v) => (v >= 0 ? "+" : "") + v + "%" },
   };
-  const DEFAULTS = { rate: 100, pitch: 0, volume: 0 };
-  function setSlider(name, v) { const s = sliders[name]; s.el.value = v; s.out.textContent = s.fmt(+s.el.value); }
+  const SLIDER_DEFAULTS = { rate: 100, pitch: 0, volume: 0 };
+  function setSlider(name, v) {
+    const s = sliders[name]; s.el.value = v; s.out.textContent = s.fmt(+s.el.value);
+    s.el.style.setProperty("--p", ((s.el.value - s.el.min) / (s.el.max - s.el.min) * 100) + "%");
+  }
   for (const name in sliders) sliders[name].el.addEventListener("input", (e) => setSlider(name, +e.target.value));
-  $("reset-btn").addEventListener("click", () => { for (const n in DEFAULTS) setSlider(n, DEFAULTS[n]); });
-  for (const n in DEFAULTS) setSlider(n, DEFAULTS[n]);
+  $("reset-btn").addEventListener("click", () => { for (const n in SLIDER_DEFAULTS) setSlider(n, SLIDER_DEFAULTS[n]); });
+  for (const n in SLIDER_DEFAULTS) setSlider(n, SLIDER_DEFAULTS[n]);
   const sliderVal = (n) => +sliders[n].el.value;
 
-  /* counter + Malayalam auto-detect */
+  /* counter + language auto-detect */
   const ML_RE = /[ഀ-ൿ]/, LATIN_RE = /[A-Za-z]{3,}/;
-  const isMixed = (t) => { t = t.replace(/\[pause[^\]]*\]/gi, ""); return ML_RE.test(t) && LATIN_RE.test(t); };
+  const stripPauses = (t) => t.replace(/\[pause[^\]]*\]/gi, "");
+  const isMixed = (t) => { t = stripPauses(t); return ML_RE.test(t) && LATIN_RE.test(t); };
+  let mixedNoted = false;
   function onTextChange(detect = true) {
     $("count").textContent = `${ttsText.value.length.toLocaleString()} / ${MAX.toLocaleString()}`;
     if (!detect) return;
-    const t = ttsText.value.replace(/\[pause[^\]]*\]/gi, "");
-    if (isMixed(t)) {
-      setTtsStatus("Mixed English + മലയാളം text: each part will use the matching voice automatically.", "ok");
-    } else if (ML_RE.test(t) && !LATIN_RE.test(t) && ttsLang !== "ml") {
-      pick("tts-lang", "lang", "ml"); setTtsStatus("Malayalam text detected: switched to the മലയാളം voice.", "ok");
-    } else if (!ML_RE.test(t) && LATIN_RE.test(t) && ttsLang !== "en") {
-      pick("tts-lang", "lang", "en"); setTtsStatus("English text detected: switched to the English voice.", "ok");
-    }
+    const t = stripPauses(ttsText.value);
+    if (isMixed(t)) { if (!mixedNoted) toast("Mixed English and മലയാളം: each part uses the matching voice.", "info"); mixedNoted = true; return; }
+    mixedNoted = false;
+    if (ML_RE.test(t) && !LATIN_RE.test(t) && ttsLang !== "ml") { pick("tts-lang", "lang", "ml"); toast("Malayalam detected: switched to a മലയാളം voice.", "info"); }
+    else if (!ML_RE.test(t) && LATIN_RE.test(t) && ttsLang !== "en") { pick("tts-lang", "lang", "en"); toast("English detected: switched to an English voice.", "info"); }
   }
   ttsText.addEventListener("input", () => onTextChange(true));
+  $("tts-clear").addEventListener("click", () => { ttsText.value = ""; onTextChange(false); ttsText.focus(); });
 
-  /* insert pause at cursor */
   $("pause-btn").addEventListener("click", () => {
     const { selectionStart: a, selectionEnd: b, value: v } = ttsText;
     const before = v.slice(0, a), after = v.slice(b);
     const ins = (before && !/\s$/.test(before) ? " " : "") + "[pause 1]" + (after && !/^\s/.test(after) ? " " : "");
     ttsText.value = (before + ins + after).slice(0, MAX);
     ttsText.focus(); ttsText.selectionStart = ttsText.selectionEnd = a + ins.length;
-    onTextChange(false);
-    setTtsStatus("Pause added. Change the number for longer pauses, e.g. [pause 3] (max 10 s).", "ok");
+    onTextChange(false); toast("Pause added. Use [pause 3] for longer pauses (up to 10 s).", "info");
   });
 
-  /* open / drop .txt */
   async function loadFile(file) {
     if (!file) return;
-    if (!/\.txt$/i.test(file.name) && file.type && !file.type.startsWith("text/")) return setTtsStatus("Please choose a plain .txt file.", "err");
-    let text = await file.text();
-    const cut = text.length > MAX; text = text.slice(0, MAX);
+    if (!/\.txt$/i.test(file.name) && file.type && !file.type.startsWith("text/")) return toast("Please choose a plain .txt file.", "err");
+    let text = await file.text(); const cut = text.length > MAX; text = text.slice(0, MAX);
     ttsText.value = text; onTextChange(true);
-    setTtsStatus(cut ? `Loaded "${file.name}" (cut to the first ${MAX.toLocaleString()} characters).` : `Loaded "${file.name}".`, cut ? "err" : "ok");
+    toast(cut ? `Loaded "${file.name}" (first ${MAX.toLocaleString()} characters).` : `Loaded "${file.name}".`, cut ? "err" : "ok");
   }
   $("file-btn").addEventListener("click", () => $("file-in").click());
   $("file-in").addEventListener("change", (e) => { loadFile(e.target.files[0]); e.target.value = ""; });
-  ttsText.addEventListener("dragover", (e) => { e.preventDefault(); ttsText.classList.add("drop"); });
-  ttsText.addEventListener("dragleave", () => ttsText.classList.remove("drop"));
-  ttsText.addEventListener("drop", (e) => { e.preventDefault(); ttsText.classList.remove("drop"); loadFile(e.dataTransfer.files[0]); });
+  const editor = $("editor");
+  editor.addEventListener("dragover", (e) => { e.preventDefault(); editor.classList.add("drop"); });
+  editor.addEventListener("dragleave", () => editor.classList.remove("drop"));
+  editor.addEventListener("drop", (e) => { e.preventDefault(); editor.classList.remove("drop"); loadFile(e.dataTransfer.files[0]); });
 
-  /* read-along: map word timings back onto the original text */
-  function renderReadAlong(text, words) {
+  /* read-along */
+  function renderReadAlong(text, words, lang) {
     readalong.innerHTML = ""; spans = []; marks = words;
-    readalong.classList.toggle("ml", ttsLang === "ml");
+    readalong.classList.toggle("ml", lang === "ml" || ML_RE.test(text));
     let pos = 0;
-    const addText = (s) => {
-      // show [pause N] markers as a small icon
-      s.split(/(\[pause[^\]]*\])/i).forEach((part) => {
-        if (!part) return;
-        if (/^\[pause/i.test(part)) { const p = document.createElement("span"); p.className = "pz"; p.textContent = " ⏸ "; readalong.appendChild(p); }
-        else readalong.appendChild(document.createTextNode(part));
-      });
-    };
+    const addText = (s) => s.split(/(\[pause[^\]]*\])/i).forEach((part) => {
+      if (!part) return;
+      if (/^\[pause/i.test(part)) { const p = document.createElement("span"); p.className = "pz"; p.textContent = " ⏸ "; readalong.appendChild(p); }
+      else readalong.appendChild(document.createTextNode(part));
+    });
     words.forEach((w, i) => {
       const at = text.indexOf(w.text, pos);
       if (at < 0) { spans.push(null); return; }
       addText(text.slice(pos, at));
-      const sp = document.createElement("span");
-      sp.className = "w"; sp.textContent = w.text; sp.dataset.i = i;
-      readalong.appendChild(sp); spans.push(sp);
-      pos = at + w.text.length;
+      const sp = document.createElement("span"); sp.className = "w"; sp.textContent = w.text; sp.dataset.i = i;
+      readalong.appendChild(sp); spans.push(sp); pos = at + w.text.length;
     });
     addText(text.slice(pos));
-    readalong.classList.toggle("on", words.length > 0);
+    readalong.classList.toggle("on", words.length > 0); $("ra-panel").hidden = !words.length;
   }
-  readalong.addEventListener("click", (e) => {
-    const sp = e.target.closest(".w"); if (!sp) return;
-    player.currentTime = marks[+sp.dataset.i].start / 1000; player.play();
-  });
-  let current = -1, hlRaf = 0;
+  readalong.addEventListener("click", (e) => { const sp = e.target.closest(".w"); if (!sp) return; player.currentTime = marks[+sp.dataset.i].start / 1000; player.play(); });
+  let current = -1;
   function highlight() {
-    const ms = player.currentTime * 1000;
-    let i = -1, lo = 0, hi = marks.length - 1;
+    const ms = player.currentTime * 1000; let i = -1, lo = 0, hi = marks.length - 1;
     while (lo <= hi) { const mid = (lo + hi) >> 1; if (marks[mid].start <= ms) { i = mid; lo = mid + 1; } else hi = mid - 1; }
     if (i !== current) {
       spans.forEach((s, k) => { if (s) { s.classList.toggle("on", k === i); s.classList.toggle("done", k < i); } });
@@ -516,146 +836,159 @@
       if (sp) { const r = sp.offsetTop - readalong.offsetTop; if (r < readalong.scrollTop || r > readalong.scrollTop + readalong.clientHeight - 30) readalong.scrollTop = r - 40; }
       current = i;
     }
-    if (!player.paused) hlRaf = requestAnimationFrame(highlight);
   }
-  player.addEventListener("play", () => { cancelAnimationFrame(hlRaf); highlight(); });
-  player.addEventListener("seeked", highlight);
-  player.addEventListener("ended", () => { current = -1; spans.forEach((s) => s && s.classList.remove("on")); });
 
-  /* history */
-  function renderHistory() {
-    const h = store.get("vs.history", []), box = $("history");
-    $("history-n").textContent = h.length; box.innerHTML = "";
-    h.forEach((item) => {
-      const b = document.createElement("button"); b.type = "button";
-      b.innerHTML = `<span class="t${item.lang === "ml" ? " ml" : ""}"></span><span class="m">${VOICE_LABELS[item.lang][item.gender]}</span>`;
-      b.querySelector(".t").textContent = item.text.replace(/\s+/g, " ").slice(0, 80);
-      b.onclick = () => {
-        ttsText.value = item.text; pick("tts-lang", "lang", item.lang); pick("tts-gender", "gender", item.gender);
-        setSlider("rate", item.rate); setSlider("pitch", item.pitch); setSlider("volume", item.volume);
-        onTextChange(false); setTtsStatus("Loaded from history. Press Speak.", "ok");
-        ttsText.scrollIntoView({ behavior: "smooth", block: "center" });
-      };
-      box.appendChild(b);
-    });
-    if (h.length) {
-      const c = document.createElement("button"); c.type = "button"; c.innerHTML = '<span class="m">Clear history</span>';
-      c.onclick = () => { store.set("vs.history", []); renderHistory(); }; box.appendChild(c);
+  /* ================= player bar with waveform ================= */
+  const wave = $("wave"), wctx = wave.getContext("2d");
+  let peaks = [];
+  const fmtTime = (s) => { s = Math.max(0, Math.floor(s || 0)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+  async function computePeaks(bytes) {
+    try {
+      const ctx = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 2, 24000);
+      const buf = await ctx.decodeAudioData(bytes.buffer.slice(0));
+      const ch = buf.getChannelData(0), n = 160, step = Math.floor(ch.length / n) || 1, out = [];
+      for (let i = 0; i < n; i++) { let m = 0; for (let j = i * step; j < (i + 1) * step && j < ch.length; j += 4) m = Math.max(m, Math.abs(ch[j])); out.push(m); }
+      const top = Math.max(...out, .01); return out.map((v) => v / top);
+    } catch { return Array.from({ length: 160 }, (_, i) => .3 + .25 * Math.abs(Math.sin(i * .37))); }
+  }
+  function drawWave() {
+    if (!peaks.length) return;
+    const dpr = devicePixelRatio || 1, w = wave.clientWidth, h = wave.clientHeight;
+    if (!w) return;
+    wave.width = w * dpr; wave.height = h * dpr; wctx.setTransform(dpr, 0, 0, dpr, 0, 0); wctx.clearRect(0, 0, w, h);
+    const cs = getComputedStyle(document.body), played = cs.getPropertyValue("--primary"), rest = cs.getPropertyValue("--border-strong");
+    const prog = player.duration ? player.currentTime / player.duration : 0;
+    const bars = Math.max(30, Math.floor(w / 4)), bw = w / bars;
+    for (let i = 0; i < bars; i++) {
+      const v = peaks[Math.floor(i * peaks.length / bars)], bh = Math.max(2, v * (h - 6));
+      wctx.fillStyle = i / bars < prog ? played : rest;
+      wctx.beginPath(); wctx.roundRect ? wctx.roundRect(i * bw + .75, (h - bh) / 2, Math.max(1, bw - 1.5), bh, 1.5) : wctx.rect(i * bw + .75, (h - bh) / 2, Math.max(1, bw - 1.5), bh); wctx.fill();
     }
   }
-  function addHistory(entry) {
-    const h = store.get("vs.history", []).filter((x) => !(x.text === entry.text && x.lang === entry.lang && x.gender === entry.gender));
-    h.unshift(entry); store.set("vs.history", h.slice(0, 10)); renderHistory();
+  addEventListener("resize", drawWave);
+  wave.addEventListener("click", (e) => {
+    if (!player.duration) return; const r = wave.getBoundingClientRect();
+    player.currentTime = (e.clientX - r.left) / r.width * player.duration; drawWave(); highlight();
+  });
+  function setPlayIcon() {
+    const playing = !player.paused && !player.ended;
+    $("play-ic").setAttribute("href", playing ? "#i-pausef" : "#i-play");
+    $("play-btn").setAttribute("aria-label", playing ? "Pause" : "Play");
   }
-
-  $("to-tts-btn").addEventListener("click", () => {
-    const t = getTranscript().trim();
-    if (!t) return setSttStatus("Nothing to read yet. Speak or type first.", "err");
-    ttsText.value = t.slice(0, MAX); onTextChange(true);
-    pick("tts-lang", "lang", sttLang);
-    ttsText.scrollIntoView({ behavior: "smooth", block: "center" });
-    setSttStatus("Sent to Text → Voice.", "ok");
+  let raf = 0;
+  function tick() { $("t-cur").textContent = fmtTime(player.currentTime); drawWave(); highlight(); if (!player.paused) raf = requestAnimationFrame(tick); }
+  player.addEventListener("play", () => { setPlayIcon(); previewAudio.pause(); cancelAnimationFrame(raf); tick(); });
+  player.addEventListener("pause", setPlayIcon);
+  player.addEventListener("ended", () => { setPlayIcon(); current = -1; spans.forEach((s) => s && s.classList.remove("on")); drawWave(); });
+  player.addEventListener("loadedmetadata", () => { $("t-dur").textContent = fmtTime(player.duration); drawWave(); });
+  player.addEventListener("seeked", () => { $("t-cur").textContent = fmtTime(player.currentTime); drawWave(); highlight(); });
+  $("play-btn").addEventListener("click", () => { if (!audioUrl) return; player.paused ? player.play() : player.pause(); });
+  $("download-btn").addEventListener("click", () => {
+    if (!audioUrl) return;
+    fetch(audioUrl).then((r) => r.blob()).then((b) => download(b, `voice-studio-${audioMeta.voiceName.toLowerCase()}-${Date.now().toString(36)}.mp3`));
   });
 
-  speakBtn.addEventListener("click", async () => {
+  async function errMsg(res) {
+    let msg = res.statusText || "Request failed";
+    try { const d = (await res.json()).detail; msg = typeof d === "string" ? d : (d && d[0] && d[0].msg) || msg; } catch (_) {}
+    return msg;
+  }
+
+  let busy = false;
+  async function generate() {
+    if (busy) return;
     const text = ttsText.value.trim();
-    if (!text.replace(/\[pause[^\]]*\]/gi, "").trim()) return setTtsStatus("Type some text first.", "err");
-    speakBtn.disabled = true; player.pause();
-    setTtsStatus(text.length > 2500 ? "Generating voice… long text can take a little while." : "Generating voice…");
+    if (!stripPauses(text).trim()) { toast("Type some text first.", "err"); ttsText.focus(); return; }
+    const v = voiceById(voiceId);
+    busy = true; speakBtn.disabled = true; speakBtn.innerHTML = `<span class="spinner"></span>Generating…`; player.pause();
     const settings = { rate: sliderVal("rate"), pitch: sliderVal("pitch"), volume: sliderVal("volume") };
     try {
       const res = await fetch("/api/speak-marks", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text, language: isMixed(text) ? "auto" : ttsLang, gender: ttsGender,
+        body: JSON.stringify({ text, language: isMixed(text) ? "auto" : ttsLang, gender: v.gender, voice: v.id,
           rate: sliders.rate.api(settings.rate), pitch: sliders.pitch.api(settings.pitch), volume: sliders.volume.api(settings.volume) }),
       });
-      if (!res.ok) {
-        let msg = res.statusText;
-        try { const d = (await res.json()).detail; msg = typeof d === "string" ? d : (d && d[0] && d[0].msg) || msg; } catch (_) {}
-        throw new Error(msg);
-      }
+      if (!res.ok) throw new Error(await errMsg(res));
       const data = await res.json();
       const bytes = Uint8Array.from(atob(data.audio), (c) => c.charCodeAt(0));
       if (audioUrl) URL.revokeObjectURL(audioUrl);
       audioUrl = URL.createObjectURL(new Blob([bytes], { type: "audio/mpeg" }));
-      player.src = audioUrl; downloadBtn.disabled = false;
-      current = -1; renderReadAlong(text, data.words);
-      addHistory({ text, lang: ttsLang, gender: ttsGender, ...settings, at: Date.now() });
-      try { await player.play(); setTtsStatus("Playing. Click any word to jump to it.", "ok"); }
-      catch { setTtsStatus("Ready. Press play.", "ok"); }
+      audioMeta = { voiceName: v.name };
+      $("player-bar").classList.remove("hidden");
+      $("pl-title").textContent = stripPauses(text).replace(/\s+/g, " ").slice(0, 60);
+      $("pl-sub").textContent = voiceLabel(v);
+      peaks = await computePeaks(bytes);
+      player.src = audioUrl; current = -1; renderReadAlong(text, data.words, ttsLang);
+      addHistory({ text, lang: ttsLang, voice: v.id, gender: v.gender, ...settings, at: Date.now() });
+      try { await player.play(); } catch { toast("Ready. Press play.", "ok"); }
     } catch (err) {
-      setTtsStatus(err.message || "Failed to generate voice.", "err");
-    } finally { speakBtn.disabled = false; }
-  });
-  downloadBtn.addEventListener("click", () => {
-    if (!audioUrl) return;
-    fetch(audioUrl).then((r) => r.blob()).then((b) => download(b, `voice-${ttsLang}-${ttsGender}.mp3`));
-  });
-
-  refreshTts(); onTextChange(false); renderHistory();
-  fetch("/api/limits").then((r) => r.json()).then((d) => {
-    if (d && d.max_chars) { MAX = d.max_chars; ttsText.maxLength = MAX; onTextChange(false); }
-  }).catch(() => {});
-</script>
-
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
-<script type="module">
-import * as THREE from "three";
-const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-/* 3D card tilt (desktop pointers only) */
-if (matchMedia("(hover:hover)").matches) document.querySelectorAll(".card").forEach((c) => {
-  c.addEventListener("mousemove", (e) => {
-    if (e.target.closest("textarea,input,[contenteditable],.readalong")) { c.style.transform = ""; return; }
-    const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
-    c.style.transform = `rotateY(${x * 4}deg) rotateX(${-y * 4}deg)`;
-  });
-  c.addEventListener("mouseleave", () => c.style.transform = "");
-});
-
-/* background: drifting wireframe shapes */
-const bgc = document.getElementById("bg3d"), br = new THREE.WebGLRenderer({ canvas: bgc, alpha: true, antialias: true });
-br.setPixelRatio(Math.min(devicePixelRatio, 2));
-const bs = new THREE.Scene(), bcam = new THREE.PerspectiveCamera(55, 1, .1, 100); bcam.position.z = 9;
-const mk = [() => new THREE.IcosahedronGeometry(1), () => new THREE.OctahedronGeometry(1), () => new THREE.TorusGeometry(.8, .2, 8, 24), () => new THREE.TetrahedronGeometry(1)];
-const colors = [0x7c5cff, 0x22d3a5, 0xff6bd6, 0x7c5cff, 0x22d3a5, 0xff6bd6];
-const shapes = colors.map((col, i) => {
-  const m = new THREE.Mesh(mk[i % 4](), new THREE.MeshBasicMaterial({ color: col, wireframe: true, transparent: true, opacity: .22 }));
-  m.position.set((i % 2 ? 1 : -1) * (4.5 + Math.random() * 3), (Math.random() - .5) * 9, -2 - Math.random() * 4);
-  m.userData.v = .3 + Math.random() * .5; bs.add(m); return m;
-});
-function rz() { br.setSize(innerWidth, innerHeight, false); bcam.aspect = innerWidth / innerHeight; bcam.updateProjectionMatrix(); }
-addEventListener("resize", rz); rz();
-let sy = 0; addEventListener("scroll", () => sy = scrollY);
-
-/* header orb: pulses while recording or playing audio */
-const oc = document.getElementById("orb"), or = new THREE.WebGLRenderer({ canvas: oc, alpha: true, antialias: true });
-or.setPixelRatio(Math.min(devicePixelRatio, 2)); or.setSize(150, 150, false);
-const os = new THREE.Scene(), ocam = new THREE.PerspectiveCamera(45, 1, .1, 50); ocam.position.z = 4.2;
-os.add(new THREE.AmbientLight(0x7766bb, 1.3));
-const pl = new THREE.PointLight(0x22d3a5, 40, 20); pl.position.set(3, 2, 4); os.add(pl);
-const pl2 = new THREE.PointLight(0xff6bd6, 30, 20); pl2.position.set(-3, -2, 3); os.add(pl2);
-const g = new THREE.IcosahedronGeometry(1, 20), b0 = g.attributes.position.array.slice(), pos = g.attributes.position;
-const orb = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0x6a4cff, metalness: .6, roughness: .25, emissive: 0x1a0f55 }));
-os.add(orb);
-let en = 0; const clock = new THREE.Clock();
-const player = document.getElementById("player"), mic = document.getElementById("mic-btn");
-(function loop() {
-  const t = clock.getElapsedTime();
-  const active = mic.classList.contains("recording") || (!player.paused && !player.ended);
-  en += ((active ? 1 : 0) - en) * .08;
-  const amp = .06 + .25 * en * (.6 + .4 * Math.sin(t * 9));
-  for (let i = 0; i < pos.count; i++) {
-    const x = b0[i * 3], y = b0[i * 3 + 1], z = b0[i * 3 + 2];
-    const d = 1 + amp * (Math.sin(x * 3 + t * 2) * Math.cos(y * 3 - t * 1.6) + Math.sin(z * 3 + t));
-    pos.setXYZ(i, x * d, y * d, z * d);
+      toast(err.message || "Couldn't generate speech.", "err", 5000);
+    } finally { busy = false; speakBtn.disabled = false; speakBtn.innerHTML = `${icon("sparkle")}Generate speech`; }
   }
-  pos.needsUpdate = true; g.computeVertexNormals(); orb.rotation.y = t * .4;
-  shapes.forEach((m) => { m.rotation.x += .003 * m.userData.v; m.rotation.y += .005 * m.userData.v; m.position.y += Math.sin(t * m.userData.v) * .002; });
-  bcam.position.y = -sy * .004;
-  br.render(bs, bcam); or.render(os, ocam);
-  if (!reduce) requestAnimationFrame(loop);
-})();
+  speakBtn.addEventListener("click", generate);
+
+  /* ================= HISTORY ================= */
+  function ago(ts) {
+    const s = (Date.now() - ts) / 1000;
+    if (s < 60) return "just now"; if (s < 3600) return Math.floor(s / 60) + " min ago";
+    if (s < 86400) return Math.floor(s / 3600) + " h ago"; return new Date(ts).toLocaleDateString();
+  }
+  function renderHistory() {
+    const h = store.get("vs.history", []), box = $("history");
+    const clr = $("hist-clear"); if (clr) clr.disabled = !h.length;
+    if (!h.length) { box.innerHTML = `<div class="empty">${icon("hist")}<b>No generations yet</b>Speech you generate shows up here.</div>`; return; }
+    box.innerHTML = h.map((item, i) => {
+      const v = voiceById(item.voice) || voiceById(DEFAULTS_BY[item.lang][item.gender]) || CATALOG[0];
+      return `<div class="hitem">${avatar(v)}<div style="min-width:0"><div class="t ${item.lang === "ml" ? "ml" : ""}">${esc(stripPauses(item.text).replace(/\s+/g, " ").slice(0, 140))}</div>
+        <div class="m">${esc(voiceLabel(v))} · ${(item.rate / 100).toFixed(2)}× · ${item.text.length.toLocaleString()} chars · ${ago(item.at)}</div></div>
+        <div class="row"><button class="btn" data-i="${i}" data-act="load">Open</button><button class="btn ghost icon danger" data-i="${i}" data-act="del" aria-label="Delete">${icon("trash")}</button></div></div>`;
+    }).join("");
+  }
+  $("history").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-act]"); if (!b) return;
+    const h = store.get("vs.history", []), item = h[+b.dataset.i]; if (!item) return;
+    if (b.dataset.act === "del") { h.splice(+b.dataset.i, 1); store.set("vs.history", h); renderHistory(); return; }
+    ttsText.value = item.text;
+    selectVoice(item.voice && voiceById(item.voice) ? item.voice : DEFAULTS_BY[item.lang][item.gender]);
+    setSlider("rate", item.rate); setSlider("pitch", item.pitch); setSlider("volume", item.volume);
+    onTextChange(false); location.hash = "tts"; toast("Loaded from history. Press Generate.", "ok");
+  });
+  function clearHistory() { if (!confirm("Clear all history?")) return; store.set("vs.history", []); renderHistory(); }
+  function addHistory(entry) {
+    const h = store.get("vs.history", []).filter((x) => !(x.text === entry.text && x.voice === entry.voice));
+    h.unshift(entry); store.set("vs.history", h.slice(0, 30));
+  }
+
+  $("to-tts-btn").addEventListener("click", () => {
+    const t = getTranscript().trim(); if (!t) return toast("Nothing to read yet. Speak or type first.", "err");
+    ttsText.value = t.slice(0, MAX); location.hash = "tts"; pick("tts-lang", "lang", sttLang); onTextChange(true);
+  });
+
+  /* ================= keyboard ================= */
+  $("keys-btn").addEventListener("click", (e) => { e.preventDefault(); $("keys").showModal(); });
+  addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); if (page !== "tts") location.hash = "tts"; generate(); return; }
+    if (typing() || e.ctrlKey || e.metaKey || e.altKey || $("keys").open) return;
+    const t = document.activeElement;
+    if (e.code === "Space" && !(t && /^(BUTTON|A)$/.test(t.tagName))) {
+      e.preventDefault();
+      if (page === "dictate") toggleMic(); else if (audioUrl) player.paused ? player.play() : player.pause();
+    } else if (/^[1-4]$/.test(e.key)) location.hash = Object.keys(PAGES)[+e.key - 1];
+    else if (e.key === "?") $("keys").showModal();
+  });
+
+  /* ================= init ================= */
+  applyTheme(document.documentElement.classList.contains("light") ? "light" : "dark");
+  const linked = new URLSearchParams(location.search).get("voice");
+  if (linked && voiceById(linked)) { voiceId = linked; history.replaceState(null, "", location.pathname + (location.hash || "#tts")); }
+  route();
+  selectVoice(voiceId); onTextChange(false);
+  if (linked && voiceById(linked)) toast(`${voiceById(linked).name} is ready. Type your text and press Generate.`, "ok");
+  fetch("/api/voices").then((r) => r.json()).then((d) => {
+    if (d && d.catalog && d.catalog.length) { CATALOG = d.catalog; DEFAULTS_BY = d.defaults; selectVoice(voiceById(voiceId) ? voiceId : DEFAULTS_BY.en.female); renderVoices(); if (page === "history") renderHistory(); }
+  }).catch(() => {});
+  fetch("/api/limits").then((r) => r.json()).then((d) => { if (d && d.max_chars) { MAX = d.max_chars; ttsText.maxLength = MAX; onTextChange(false); } }).catch(() => {});
+  renderVoices();
 </script>
 </body>
 </html>

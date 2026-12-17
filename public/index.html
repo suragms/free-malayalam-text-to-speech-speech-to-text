@@ -1,229 +1,288 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Voice Studio · Free English & Malayalam Voice-to-Text and Text-to-Speech</title>
-<meta name="description" content="Free voice-to-text and text-to-speech in English and Malayalam with male and female neural voices.">
+<title>Voice Studio · Free English &amp; Malayalam Text-to-Speech and Dictation</title>
+<meta name="description" content="Free text-to-speech and voice dictation in English and Malayalam. 12 natural neural voices, read-along highlighting, MP3 download. No sign-up.">
+<meta property="og:title" content="Voice Studio">
+<meta property="og:description" content="Free English & Malayalam text-to-speech and dictation with natural neural voices.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23d4628f'/%3E%3Cpath d='M9 13v6M13 10v12M17 8v16M21 11v10M25 14v4' stroke='white' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Noto+Sans+Malayalam:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Malayalam:wght@400;500;600&display=swap" rel="stylesheet">
+<script>try { if (JSON.parse(localStorage.getItem("vs.theme")) === "light") document.documentElement.classList.replace("dark", "light"); } catch {}</script>
 <style>
-  :root{--bg:#07080d;--panel:#11141f;--line:#262b40;--text:#eef1f8;--muted:#8b93a8;--a:#7c5cff;--b:#22d3a5;--c:#ff6bd6}
+  .dark{color-scheme:dark;--bg:#16171b;--card:#1e1f24;--field:#17181c;--border:rgba(255,255,255,.08);--border-strong:rgba(255,255,255,.14);--fg:#ececf1;--muted:#9a9ba7;--faint:#62636f;--primary:#d4628f;--primary-hover:#de7aa1;--primary-soft:rgba(212,98,143,.14);--hover:rgba(255,255,255,.05)}
+  .light{color-scheme:light;--bg:#f6f6f7;--card:#fff;--field:#fafafa;--border:#e4e4e7;--border-strong:#d4d4d8;--fg:#18181b;--muted:#626573;--faint:#a1a1aa;--primary:#993f61;--primary-hover:#86354f;--primary-soft:rgba(153,63,97,.09);--hover:rgba(0,0,0,.04)}
   *{box-sizing:border-box;margin:0;padding:0}
   html{scroll-behavior:smooth}
-  body{background:var(--bg);color:var(--text);font-family:"Space Grotesk",system-ui,sans-serif;overflow-x:hidden}
-  .ml{font-family:"Noto Sans Malayalam",sans-serif}
+  body{background:var(--bg);color:var(--fg);font:15px/1.6 "Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  .ml{font-family:"Noto Sans Malayalam","Inter",sans-serif}
   a{color:inherit;text-decoration:none}
-  #bg{position:fixed;inset:0;z-index:0;pointer-events:none}
-  main,nav,footer{position:relative;z-index:1}
-  nav{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:16px 5vw;backdrop-filter:blur(14px);background:rgba(7,8,13,.6);border-bottom:1px solid rgba(255,255,255,.05)}
-  .logo{font-weight:700;font-size:1.15rem}.logo span{color:var(--a)}
-  nav ul{display:flex;gap:26px;list-style:none;font-size:.9rem;color:var(--muted)}
-  nav ul a:hover{color:var(--text)}
-  .btn{display:inline-block;padding:13px 26px;border-radius:14px;font-weight:700;border:1px solid var(--line);transition:transform .15s,box-shadow .2s}
-  .btn.primary{background:linear-gradient(135deg,var(--a),#a45cff);border:0;box-shadow:0 10px 40px -10px var(--a)}
-  .btn:hover{transform:translateY(-3px)}
-  .hero{min-height:100vh;display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:20px;padding:110px 5vw 60px}
-  .pill{display:inline-block;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--b);border:1px solid #1d4d3f;background:#0d221b;padding:6px 12px;border-radius:99px;margin-bottom:22px}
-  h1{font-size:clamp(2.4rem,5.5vw,4.6rem);line-height:1.04;letter-spacing:-.03em}
-  h1 em{font-style:normal;background:linear-gradient(90deg,var(--a),var(--c),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent;background-size:200%;animation:shift 6s linear infinite}
-  @keyframes shift{to{background-position:200% 0}}
-  .lead{color:var(--muted);font-size:1.12rem;line-height:1.7;max-width:540px;margin:22px 0 32px}
-  .cta{display:flex;gap:14px;flex-wrap:wrap}
-  .stats{display:flex;gap:34px;margin-top:44px;flex-wrap:wrap}
-  .stats b{display:block;font-size:1.7rem}.stats span{color:var(--muted);font-size:.82rem}
-  #stage{width:100%;height:min(70vh,560px);cursor:grab}
-  section{padding:100px 5vw}
-  .head{text-align:center;max-width:680px;margin:0 auto 60px}
-  .head h2{font-size:clamp(1.8rem,3.6vw,2.8rem);letter-spacing:-.02em}
-  .head p{color:var(--muted);margin-top:14px;line-height:1.7}
-  .grid{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));max-width:1150px;margin:0 auto;perspective:1200px}
-  .card{background:linear-gradient(160deg,rgba(26,30,48,.9),rgba(14,16,26,.9));border:1px solid var(--line);border-radius:22px;padding:30px;transform-style:preserve-3d;transition:transform .15s ease-out,border-color .2s;will-change:transform}
-  .card:hover{border-color:var(--a)}
-  .card .ic{font-size:2.2rem;transform:translateZ(50px);display:inline-block;margin-bottom:16px;filter:drop-shadow(0 10px 14px rgba(124,92,255,.5))}
-  .card h3{transform:translateZ(30px);margin-bottom:10px}
-  .card p{color:var(--muted);line-height:1.65;font-size:.93rem;transform:translateZ(15px)}
-  .steps{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));max-width:1100px;margin:0 auto;counter-reset:s}
-  .step{position:relative;padding:28px;border-radius:20px;border:1px solid var(--line);background:rgba(17,20,31,.8)}
-  .step::before{counter-increment:s;content:"0" counter(s);font-size:2.6rem;font-weight:700;color:transparent;-webkit-text-stroke:1px var(--a);display:block;margin-bottom:10px}
-  .step h3{margin-bottom:8px}.step p{color:var(--muted);font-size:.9rem;line-height:1.6}
-  .voices{display:grid;gap:26px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));max-width:1000px;margin:0 auto;perspective:1000px}
-  .flip{height:240px;position:relative;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.2,.8,.2,1);cursor:pointer}
-  .flip:hover{transform:rotateY(180deg)}
-  .face{position:absolute;inset:0;border-radius:22px;padding:28px;backface-visibility:hidden;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:8px;border:1px solid var(--line)}
-  .face.front{background:radial-gradient(circle at 30% 20%,var(--g,#3a2a80),#0f1220)}
-  .face.back{transform:rotateY(180deg);background:#10131f}
-  .face .big{font-size:3rem}.face small{color:var(--muted);line-height:1.5}
-  .face b{font-size:1.2rem}
-  .bars{display:flex;gap:4px;align-items:center;height:30px;margin-top:6px}
-  .bars i{width:4px;height:6px;background:var(--b);border-radius:3px;animation:eq 1s ease-in-out infinite}
-  .bars i:nth-child(1){height:10px}.bars i:nth-child(2){height:22px}.bars i:nth-child(3){height:14px}.bars i:nth-child(4){height:28px}.bars i:nth-child(5){height:18px}.bars i:nth-child(6){height:24px}.bars i:nth-child(7){height:12px}
-  @keyframes eq{0%,100%{height:6px}50%{height:28px}}
-  .bars i:nth-child(2n){animation-delay:.2s}.bars i:nth-child(3n){animation-delay:.4s}.bars i:nth-child(5n){animation-delay:.6s}
-  .final{text-align:center;max-width:800px;margin:0 auto;padding:70px 30px;border-radius:30px;border:1px solid var(--line);background:radial-gradient(circle at 50% 0,#2a1d66,#0e1020 70%)}
-  .final h2{font-size:clamp(1.8rem,3.4vw,2.6rem);margin-bottom:14px}.final p{color:var(--muted);margin-bottom:28px}
-  footer{text-align:center;padding:40px 5vw 50px;color:#565d75;font-size:.82rem;line-height:1.8}
-  .reveal{opacity:0;transform:translateY(40px);transition:all .8s cubic-bezier(.2,.8,.2,1)}.reveal.in{opacity:1;transform:none}
-  @media(max-width:860px){.hero{grid-template-columns:1fr;padding-top:100px}nav ul{display:none}#stage{height:360px}}
-  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+  svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+  :focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+  nav{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+  nav .wrap{display:flex;align-items:center;gap:28px;height:60px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:600}
+  .mark{width:28px;height:28px;border-radius:8px;background:var(--primary);display:grid;place-items:center;color:#fff}
+  .mark svg{width:17px;height:17px}
+  nav ul{display:flex;gap:24px;list-style:none;font-size:14px;color:var(--muted)}
+  nav ul a:hover{color:var(--fg)}
+  nav .end{margin-left:auto;display:flex;gap:8px;align-items:center}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:38px;padding:0 16px;border-radius:8px;border:1px solid var(--border);background:var(--card);font:500 14px "Inter",sans-serif;color:var(--fg);cursor:pointer;transition:background .12s,border-color .12s}
+  .btn:hover{background:var(--hover);border-color:var(--border-strong)}
+  .btn.primary{background:var(--primary);border-color:transparent;color:#fff}
+  .btn.primary:hover{background:var(--primary-hover)}
+  .btn.lg{height:46px;padding:0 22px;font-size:15px;border-radius:10px}
+  .btn.icon{width:38px;padding:0}
+
+  .hero{padding:88px 0 56px;text-align:center}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:500;color:var(--muted);border:1px solid var(--border);background:var(--card);padding:5px 12px;border-radius:99px;margin-bottom:26px}
+  .eyebrow i{width:6px;height:6px;border-radius:50%;background:#34d399}
+  h1{font-size:clamp(2.3rem,5.4vw,4rem);line-height:1.08;letter-spacing:-.035em;font-weight:700;max-width:860px;margin:0 auto}
+  h1 span{color:var(--primary)}
+  .lead{color:var(--muted);font-size:1.13rem;max-width:620px;margin:22px auto 34px}
+  .cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .trust{display:flex;gap:28px;justify-content:center;flex-wrap:wrap;margin-top:34px;font-size:13.5px;color:var(--muted)}
+  .trust span{display:inline-flex;align-items:center;gap:7px}
+  .trust svg{width:16px;height:16px;color:var(--primary)}
+
+  /* product preview */
+  .shot{margin:60px auto 0;max-width:1000px;border:1px solid var(--border-strong);border-radius:16px;background:var(--card);box-shadow:0 40px 100px -40px rgba(0,0,0,.6);overflow:hidden;text-align:left}
+  .shot-bar{display:flex;gap:6px;padding:12px 14px;border-bottom:1px solid var(--border)}
+  .shot-bar i{width:10px;height:10px;border-radius:50%;background:var(--border-strong)}
+  .shot-body{display:grid;grid-template-columns:190px 1fr 240px;min-height:330px}
+  .s-side{border-right:1px solid var(--border);padding:14px 10px;display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--muted)}
+  .s-side div{display:flex;align-items:center;gap:9px;padding:6px 9px;border-radius:7px}
+  .s-side div.on{background:var(--hover);color:var(--fg)}
+  .s-side div.on svg{color:var(--primary)}
+  .s-side svg{width:15px;height:15px}
+  .s-main{padding:22px;font-size:16px;line-height:1.9}
+  .s-main .w{border-radius:4px}
+  .s-main .w.on{background:var(--primary);color:#fff}
+  .s-main .w.done{color:var(--muted)}
+  .s-set{border-left:1px solid var(--border);padding:16px;display:flex;flex-direction:column;gap:16px;font-size:12.5px;color:var(--muted)}
+  .s-voice{display:flex;gap:10px;align-items:center;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--field)}
+  .s-voice b{display:block;color:var(--fg);font-size:13px}
+  .av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:600;font-size:13px;flex-shrink:0}
+  .s-sl{display:flex;flex-direction:column;gap:7px}
+  .s-sl .t{display:flex;justify-content:space-between}.s-sl .t b{color:var(--fg);font-weight:500}
+  .s-sl .bar{height:4px;border-radius:99px;background:var(--border-strong);position:relative}
+  .s-sl .bar::before{content:"";position:absolute;inset:0 auto 0 0;width:var(--w);background:var(--primary);border-radius:99px}
+  .s-gen{margin-top:auto;height:36px;border-radius:8px;background:var(--primary);color:#fff;display:grid;place-items:center;font-weight:500;font-size:13px}
+  .s-player{grid-column:1/-1;border-top:1px solid var(--border);display:flex;align-items:center;gap:14px;padding:12px 18px}
+  .s-play{width:34px;height:34px;border-radius:50%;background:var(--fg);display:grid;place-items:center;flex-shrink:0}
+  .s-play svg{width:14px;height:14px;fill:var(--bg);stroke:none}
+  .s-wave{flex:1;display:flex;align-items:center;gap:2px;height:34px}
+  .s-wave i{flex:1;border-radius:2px;background:var(--border-strong)}
+  .s-wave i.p{background:var(--primary)}
+
+  section{padding:96px 0 0}
+  .head{max-width:640px;margin:0 auto 44px;text-align:center}
+  .kicker{font-size:13px;font-weight:600;color:var(--primary);text-transform:uppercase;letter-spacing:.08em}
+  .head h2{font-size:clamp(1.7rem,3.4vw,2.4rem);letter-spacing:-.025em;line-height:1.2;margin-top:10px}
+  .head p{color:var(--muted);margin-top:12px}
+  .features{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+  .feat{background:var(--card);padding:28px}
+  .feat .ic{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:var(--primary-soft);color:var(--primary);margin-bottom:16px}
+  .feat h3{font-size:15.5px;font-weight:600;margin-bottom:6px}
+  .feat p{color:var(--muted);font-size:14px}
+  code{font:13px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--field);border:1px solid var(--border);padding:1px 5px;border-radius:5px}
+
+  .voices{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+  .vc{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid var(--border);background:var(--card);border-radius:12px}
+  a.vc{transition:border-color .12s,background .12s}
+  a.vc:hover{border-color:var(--primary);background:var(--hover)}
+  .vc .go{margin-left:auto;color:var(--faint);transition:color .12s,transform .12s}
+  a.vc:hover .go{color:var(--primary);transform:translateX(2px)}
+  .vc div{min-width:0}
+  .vc em{display:block;font-style:normal;font-size:12px;color:var(--faint)}
+  .vc b{display:block;font-size:14px}.vc span{font-size:12.5px;color:var(--muted)}
+
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;counter-reset:s}
+  .step{padding:24px;border:1px solid var(--border);background:var(--card);border-radius:14px}
+  .step::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:28px;height:28px;border-radius:50%;border:1px solid var(--border-strong);font-size:13px;font-weight:600;margin-bottom:14px}
+  .step h3{font-size:15px;margin-bottom:6px}.step p{color:var(--muted);font-size:14px}
+
+  .faq{max-width:760px;margin:0 auto;border-top:1px solid var(--border)}
+  .faq details{border-bottom:1px solid var(--border);padding:18px 4px}
+  .faq summary{cursor:pointer;font-weight:500;list-style:none;display:flex;justify-content:space-between;gap:12px}
+  .faq summary::after{content:"+";color:var(--muted);font-size:20px;line-height:1}
+  .faq details[open] summary::after{content:"−"}
+  .faq p{color:var(--muted);margin-top:10px;font-size:14.5px}
+
+  .final{margin:96px 0 0;padding:56px 24px;text-align:center;border:1px solid var(--border);border-radius:20px;background:radial-gradient(600px 240px at 50% 0,var(--primary-soft),transparent),var(--card)}
+  .final h2{font-size:clamp(1.6rem,3.2vw,2.2rem);letter-spacing:-.02em;margin-bottom:10px}
+  .final p{color:var(--muted);margin-bottom:26px}
+  footer{padding:48px 0 56px;color:var(--faint);font-size:13px}
+  footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+  @media(max-width:900px){.shot-body{grid-template-columns:1fr}.s-side,.s-set{display:none}.features{grid-template-columns:1fr 1fr}.steps{grid-template-columns:1fr 1fr}nav ul{display:none}}
+  @media(max-width:600px){.features,.steps{grid-template-columns:1fr}.hero{padding-top:56px}}
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
-<canvas id="bg"></canvas>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-wave" viewBox="0 0 24 24"><path d="M2 10v3M6 6v11M10 3v18M14 8v7M18 5v13M22 10v3"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></symbol>
+  <symbol id="i-volume" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></symbol>
+  <symbol id="i-lib" viewBox="0 0 24 24"><path d="m16 6 4 14M12 6v14M8 8v12M4 4v16"/></symbol>
+  <symbol id="i-hist" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/></symbol>
+  <symbol id="i-text" viewBox="0 0 24 24"><path d="M17 6.1H3M21 12.1H3M15.1 18H3"/></symbol>
+  <symbol id="i-lang" viewBox="0 0 24 24"><path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/></symbol>
+  <symbol id="i-timer" viewBox="0 0 24 24"><path d="M10 2h4M12 14l3-3"/><circle cx="12" cy="14" r="8"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
+  <symbol id="i-dl" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5Z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+</defs></svg>
+
 <nav>
-  <a class="logo" href="#">Voice <span>Studio</span></a>
-  <ul><li><a href="#features">Features</a></li><li><a href="#how">How it works</a></li><li><a href="#faq">Details</a></li></ul>
-  <a class="btn primary" href="/app.html" style="padding:9px 20px">Open app</a>
+  <div class="wrap">
+    <a class="brand" href="/"><span class="mark"><svg class="i"><use href="#i-wave"/></svg></span>Voice Studio</a>
+    <ul><li><a href="#features">Features</a></li><li><a href="#voices">Voices</a></li><li><a href="#how">How it works</a></li><li><a href="#faq">FAQ</a></li></ul>
+    <div class="end">
+      <button class="btn icon" id="theme" aria-label="Toggle theme"><svg class="i"><use href="#i-sun" id="theme-ic"/></svg></button>
+      <a class="btn primary" href="/app.html">Open app</a>
+    </div>
+  </div>
 </nav>
 
 <main>
-  <header class="hero">
-    <div>
-      <span class="pill">100% free · no sign-up · no API key</span>
-      <h1>Speak it. Type it.<br><em>Hear it</em> in <span class="ml">മലയാളം</span> &amp; English.</h1>
-      <p class="lead">Turn your voice into text and your text into natural neural speech. Pick a male or female voice, switch between English and Malayalam, and download the audio, all free.</p>
-      <div class="cta">
-        <a class="btn primary" href="/app.html">🎙 Launch Voice Studio</a>
-        <a class="btn" href="#features">Explore features</a>
-      </div>
-      <div class="stats">
-        <div><b>2</b><span>Languages</span></div>
-        <div><b>4</b><span>Neural voices</span></div>
-        <div><b>₹0</b><span>Forever free</span></div>
+  <header class="hero wrap">
+    <span class="eyebrow"><i></i>Free · no sign-up · no API key</span>
+    <h1>Natural voices for English and <span class="ml">മലയാളം</span></h1>
+    <p class="lead">Turn text into lifelike speech, or dictate and watch your words appear. Twelve neural voices, read-along highlighting and MP3 downloads, right in your browser.</p>
+    <div class="cta">
+      <a class="btn primary lg" href="/app.html#tts">Start creating<svg class="i"><use href="#i-arrow"/></svg></a>
+      <a class="btn lg" href="/app.html#dictate"><svg class="i"><use href="#i-mic"/></svg>Try dictation</a>
+    </div>
+    <div class="trust">
+      <span><svg class="i"><use href="#i-check"/></svg>12 neural voices</span>
+      <span><svg class="i"><use href="#i-check"/></svg>Mixed-language text</span>
+      <span><svg class="i"><use href="#i-check"/></svg>MP3 download</span>
+    </div>
+
+    <div class="shot" aria-hidden="true">
+      <div class="shot-bar"><i></i><i></i><i></i></div>
+      <div class="shot-body">
+        <div class="s-side">
+          <div class="on"><svg class="i"><use href="#i-volume"/></svg>Text to Speech</div>
+          <div><svg class="i"><use href="#i-mic"/></svg>Dictation</div>
+          <div><svg class="i"><use href="#i-lib"/></svg>Voices</div>
+          <div><svg class="i"><use href="#i-hist"/></svg>History</div>
+        </div>
+        <div class="s-main" id="demo"></div>
+        <div class="s-set">
+          <div class="s-voice"><span class="av" style="background:#d4628f">A</span><div><b>Ananya</b>Indian English · Female</div></div>
+          <div class="s-sl"><div class="t">Speed<b>1.00×</b></div><div class="bar" style="--w:33%"></div></div>
+          <div class="s-sl"><div class="t">Pitch<b>0 Hz</b></div><div class="bar" style="--w:50%"></div></div>
+          <div class="s-sl"><div class="t">Volume<b>0%</b></div><div class="bar" style="--w:50%"></div></div>
+          <div class="s-gen">Generate speech</div>
+        </div>
+        <div class="s-player"><span class="s-play"><svg><use href="#i-play"/></svg></span><div class="s-wave" id="demo-wave"></div></div>
       </div>
     </div>
-    <canvas id="stage" aria-label="Interactive 3D voice orb"></canvas>
   </header>
 
-  <section id="features">
-    <div class="head reveal"><h2>Everything you need to talk to your computer</h2><p>Move your mouse over the cards, they tilt in 3D.</p></div>
-    <div class="grid">
-      <article class="card tilt reveal"><span class="ic">🎙</span><h3>Voice to Text</h3><p>Live dictation with interim results while you speak. Supports English and Malayalam (ml-IN), with a real-time mic waveform.</p></article>
-      <article class="card tilt reveal"><span class="ic">🔊</span><h3>Text to Voice</h3><p>Human-sounding Microsoft neural voices. Paste any text, press Speak, and play it instantly.</p></article>
-      <article class="card tilt reveal"><span class="ic">♀♂</span><h3>Male &amp; Female</h3><p>Choose a female or male voice for each language. Switch with one click.</p></article>
-      <article class="card tilt reveal"><span class="ic ml">മ</span><h3>Real Malayalam</h3><p>Native Malayalam voices, not an English voice reading transliteration. Speak and dictate in <span class="ml">മലയാളം</span>.</p></article>
-      <article class="card tilt reveal"><span class="ic">✨</span><h3>Read-along highlighting</h3><p>Watch each word light up as it is spoken. Click any word to jump straight to it.</p></article>
-      <article class="card tilt reveal"><span class="ic">🗣</span><h3>Voice commands</h3><p>Say "comma", "full stop", "new line" or "പുതിയ വരി" while dictating. Punctuation and capital letters are added for you.</p></article>
-      <article class="card tilt reveal"><span class="ic">⏸</span><h3>Pauses &amp; long text</h3><p>Add <code>[pause 2]</code> for dramatic silence. Convert up to 10,000 characters, or drop in a .txt file.</p></article>
-      <article class="card tilt reveal"><span class="ic">🎚</span><h3>Speed, pitch &amp; volume</h3><p>Fine-tune any voice from 0.5× to 2× speed, then download the result as an MP3.</p></article>
-      <article class="card tilt reveal"><span class="ic">💾</span><h3>Auto-saved notes</h3><p>Your transcript is saved in your browser as you dictate. Edit it, copy it or save it as a .txt file. Recent voice-overs are one click away.</p></article>
+  <section id="features" class="wrap">
+    <div class="head"><div class="kicker">Features</div><h2>Everything you need to give words a voice</h2><p>Simple enough for a quick message, capable enough for long scripts.</p></div>
+    <div class="features">
+      <div class="feat"><div class="ic"><svg class="i"><use href="#i-volume"/></svg></div><h3>Neural text to speech</h3><p>Human-sounding Microsoft neural voices. Paste text, press Generate, hear it in seconds.</p></div>
+      <div class="feat"><div class="ic"><svg class="i"><use href="#i-mic"/></svg></div><h3>Live dictation</h3><p>Speak in English or Malayalam and see words as you talk, with a live mic level meter.</p></div>
+      <div class="feat"><div class="ic"><svg class="i"><use href="#i-lang"/></svg></div><h3>Mixed-language text</h3><p>Write English and <span class="ml">മലയാളം</span> in one passage. Each part is read by a matching voice.</p></div>
+      <div class="feat"><div class="ic"><svg class="i"><use href="#i-text"/></svg></div><h3>Read-along highlighting</h3><p>Each word lights up as it's spoken. Click any word to jump there.</p></div>
+      <div class="feat"><div class="ic"><svg class="i"><use href="#i-timer"/></svg></div><h3>Pauses &amp; long text</h3><p>Add <code>[pause 2]</code> for timed silence. Import .txt files and convert long scripts.</p></div>
+      <div class="feat"><div class="ic"><svg class="i"><use href="#i-sliders"/></svg></div><h3>Speed, pitch &amp; volume</h3><p>Fine-tune delivery from 0.5× to 2×, then download the result as an MP3.</p></div>
+      <div class="feat"><div class="ic"><svg class="i"><use href="#i-lib"/></svg></div><h3>Voice library</h3><p>Indian, American, British and Australian English plus native Malayalam. Preview before you pick.</p></div>
+      <div class="feat"><div class="ic"><svg class="i"><use href="#i-hist"/></svg></div><h3>History</h3><p>Your recent generations are saved in your browser. Reopen any one in a click.</p></div>
+      <div class="feat"><div class="ic"><svg class="i"><use href="#i-shield"/></svg></div><h3>Private by default</h3><p>No account, no tracking. Your transcript and history stay in this browser.</p></div>
     </div>
   </section>
 
-  <section id="how">
-    <div class="head reveal"><h2>How it works</h2><p>We studied how popular free voice tools work and built on the same open building blocks.</p></div>
+  <section id="voices" class="wrap">
+    <div class="head"><div class="kicker">Voices</div><h2>Meet the Voice Studio cast</h2><p>Twelve natural voices across Indian, American, British and Australian English, plus native Malayalam. Choose one to start creating with it.</p></div>
+    <div class="voices" id="voice-list"></div>
+  </section>
+
+  <section id="how" class="wrap">
+    <div class="head"><div class="kicker">How it works</div><h2>From words to audio in four steps</h2></div>
     <div class="steps">
-      <div class="step reveal"><h3>You speak</h3><p>The browser's Web Speech API (the engine behind Chrome dictation) captures your mic and streams recognized words live.</p></div>
-      <div class="step reveal"><h3>Text appears</h3><p>Interim and final results are merged, shown instantly, and ready to copy or clear.</p></div>
-      <div class="step reveal"><h3>Neural synthesis</h3><p>Text goes to a tiny local FastAPI server that uses <code>edge-tts</code>, the same free neural voices used by Microsoft Edge Read Aloud.</p></div>
-      <div class="step reveal"><h3>You hear it</h3><p>An MP3 comes back in a second or two. Play it, replay it, or download it.</p></div>
+      <div class="step"><h3>Write or speak</h3><p>Type, paste, import a .txt file, or dictate with your mic.</p></div>
+      <div class="step"><h3>Pick a voice</h3><p>Choose language, accent and voice, then tune speed and pitch.</p></div>
+      <div class="step"><h3>Generate</h3><p>Text is synthesized with free neural voices, in parallel for long texts.</p></div>
+      <div class="step"><h3>Listen &amp; download</h3><p>Play with read-along highlighting, then save the MP3.</p></div>
     </div>
   </section>
 
-  <section id="faq">
-    <div class="head reveal"><h2>Details</h2></div>
-    <div class="grid" style="perspective:none">
-      <article class="card reveal"><h3>Browser support</h3><p>Voice-to-text works in Chrome and Edge (desktop and Android). Text-to-voice plays in any modern browser.</p></article>
-      <article class="card reveal"><h3>Internet needed</h3><p>Both speech recognition and the neural voices use online services, so you need a connection.</p></article>
-      <article class="card reveal"><h3>Limits</h3><p>Long texts are stitched into a single MP3 (up to 10,000 characters when self-hosted, about 2,500 on the free Vercel plan).</p></article>
-      <article class="card reveal"><h3>Privacy</h3><p>No account, no tracking, and no API key. Mic access is requested by your browser and stops when you press Stop.</p></article>
+  <section id="faq" class="wrap">
+    <div class="head"><div class="kicker">FAQ</div><h2>Questions</h2></div>
+    <div class="faq">
+      <details><summary>Is it really free?</summary><p>Yes. There's no account, no API key and no usage fee. Voices come from the free Microsoft Edge neural voice service.</p></details>
+      <details><summary>Which browsers support dictation?</summary><p>Dictation uses your browser's built-in speech recognition, available in Chrome and Edge on desktop and Android. Text to speech works in any modern browser.</p></details>
+      <details><summary>How long can my text be?</summary><p>Up to 10,000 characters when self-hosted, about 2,500 on the hosted version. Long text is split and stitched into one MP3.</p></details>
+      <details><summary>Do I need an internet connection?</summary><p>Yes. Both speech recognition and the neural voices are online services.</p></details>
+      <details><summary>What happens to my data?</summary><p>Your transcript, history and settings are saved only in your browser's local storage. Text you synthesize is sent to the speech service to create audio.</p></details>
     </div>
   </section>
 
-  <section>
-    <div class="final reveal"><h2>Ready to give your words a voice?</h2><p>Open the studio and try English or <span class="ml">മലയാളം</span> right now.</p><a class="btn primary" href="/app.html">Launch Voice Studio →</a></div>
-  </section>
+  <div class="wrap">
+    <div class="final"><h2>Ready to hear your words?</h2><p>Open the studio and try English or <span class="ml">മലയാളം</span> now.</p><a class="btn primary lg" href="/app.html">Open Voice Studio<svg class="i"><use href="#i-arrow"/></svg></a></div>
+  </div>
 </main>
-<footer>Voice Studio · built with Web Speech API, edge-tts, FastAPI and three.js<br>Free to use. Voices belong to their respective providers.</footer>
 
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
-<script type="module">
-import * as THREE from "three";
+<footer><div class="wrap"><span>Voice Studio · Built with FastAPI, edge-tts and the Web Speech API</span><span>Voices belong to their respective providers.</span></div></footer>
 
-/* ---------- scroll reveal + card tilt (no deps) ---------- */
-const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .15 });
-document.querySelectorAll(".reveal").forEach(el => io.observe(el));
-document.querySelectorAll(".tilt").forEach(c => {
-  c.addEventListener("mousemove", e => {
-    const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
-    c.style.transform = `rotateY(${x * 18}deg) rotateX(${-y * 18}deg) translateZ(10px)`;
+<script>
+  const root = document.documentElement, ic = document.getElementById("theme-ic");
+  const sync = () => ic.setAttribute("href", root.classList.contains("dark") ? "#i-sun" : "#i-moon");
+  document.getElementById("theme").addEventListener("click", () => {
+    const next = root.classList.contains("dark") ? "light" : "dark";
+    root.classList.remove("dark", "light"); root.classList.add(next);
+    try { localStorage.setItem("vs.theme", JSON.stringify(next)); } catch {} sync();
   });
-  c.addEventListener("mouseleave", () => c.style.transform = "");
-});
+  sync();
 
-/* ---------- 3D hero orb ---------- */
-const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const canvas = document.getElementById("stage");
-const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-const scene = new THREE.Scene();
-const cam = new THREE.PerspectiveCamera(45, 1, .1, 100); cam.position.z = 6;
-scene.add(new THREE.AmbientLight(0x6655aa, 1.2));
-const l1 = new THREE.PointLight(0x7c5cff, 60, 30); l1.position.set(4, 3, 5); scene.add(l1);
-const l2 = new THREE.PointLight(0x22d3a5, 50, 30); l2.position.set(-5, -2, 3); scene.add(l2);
-
-const geo = new THREE.IcosahedronGeometry(1.5, 24);
-const base = geo.attributes.position.array.slice();
-const orb = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0x5b3df5, metalness: .6, roughness: .25, emissive: 0x1a0f55 }));
-scene.add(orb);
-const wire = new THREE.Mesh(new THREE.IcosahedronGeometry(2.0, 2), new THREE.MeshBasicMaterial({ color: 0x22d3a5, wireframe: true, transparent: true, opacity: .18 }));
-scene.add(wire);
-const rings = [0, 1, 2].map(i => {
-  const r = new THREE.Mesh(new THREE.TorusGeometry(2.5 + i * .45, .012, 8, 160), new THREE.MeshBasicMaterial({ color: [0x7c5cff, 0xff6bd6, 0x22d3a5][i] }));
-  r.rotation.set(Math.random() * 3, Math.random() * 3, 0); scene.add(r); return r;
-});
-// particles
-const N = 900, pp = new Float32Array(N * 3);
-for (let i = 0; i < N; i++) { const r = 3.2 + Math.random() * 3, t = Math.random() * 6.28, p = Math.acos(2 * Math.random() - 1); pp.set([r * Math.sin(p) * Math.cos(t), r * Math.sin(p) * Math.sin(t), r * Math.cos(p)], i * 3); }
-const pg = new THREE.BufferGeometry(); pg.setAttribute("position", new THREE.BufferAttribute(pp, 3));
-const pts = new THREE.Points(pg, new THREE.PointsMaterial({ size: .025, color: 0xbba8ff, transparent: true, opacity: .8 })); scene.add(pts);
-
-// cheap pseudo-noise
-const n3 = (x, y, z, t) => Math.sin(x * 2.1 + t) * Math.cos(y * 2.3 - t * .8) + Math.sin(z * 2.7 + t * 1.3) * .6;
-let mx = 0, my = 0, energy = 0, target = 0;
-addEventListener("pointermove", e => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; });
-canvas.addEventListener("pointerdown", () => target = 1);
-addEventListener("pointerup", () => target = 0);
-function size() { const w = canvas.clientWidth, h = canvas.clientHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
-addEventListener("resize", size); size();
-
-const pos = geo.attributes.position;
-const clock = new THREE.Clock();
-function tick() {
-  const t = clock.getElapsedTime();
-  energy += (target - energy) * .06;
-  const amp = .12 + .22 * energy + .05 * Math.sin(t * 6) * energy; // pulses like speech when pressed
-  for (let i = 0; i < pos.count; i++) {
-    const x = base[i * 3], y = base[i * 3 + 1], z = base[i * 3 + 2];
-    const d = 1 + amp * n3(x, y, z, t * (1 + energy * 2)) * .6;
-    pos.setXYZ(i, x * d, y * d, z * d);
+  // same list the app uses; refreshed from /api/voices so names stay in sync
+  let VOICES = [
+    ["en-IN-NeerjaNeural","Ananya","Indian English","female","Warm and friendly"],["en-IN-PrabhatNeural","Arjun","Indian English","male","Calm and confident"],
+    ["en-US-AriaNeural","Olivia","American English","female","Bright and expressive"],["en-US-JennyNeural","Harper","American English","female","Conversational"],
+    ["en-US-GuyNeural","Mason","American English","male","Deep and steady"],["en-US-AndrewNeural","Ethan","American English","male","Natural and relaxed"],
+    ["en-GB-SoniaNeural","Charlotte","British English","female","Polished and clear"],["en-GB-RyanNeural","Oliver","British English","male","Crisp and articulate"],
+    ["en-AU-NatashaNeural","Matilda","Australian English","female","Upbeat and warm"],["en-AU-WilliamNeural","Jack","Australian English","male","Easygoing"],
+    ["ml-IN-SobhanaNeural","Meera","Malayalam","female","Soft and warm"],["ml-IN-MidhunNeural","Anand","Malayalam","male","Clear and steady"],
+  ].map(([id, name, accent, gender, style]) => ({ id, name, accent, gender, style }));
+  const HUES = ["#d4628f","#7c6cf0","#2fa58a","#e08a3c","#4b8fe0","#c0559e","#5aa34d","#d0644a"];
+  const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  function renderVoices() {
+    document.getElementById("voice-list").innerHTML = VOICES.map((v, i) =>
+      `<a class="vc" href="/app.html?voice=${encodeURIComponent(v.id)}#tts" title="Create with ${esc(v.name)}"><span class="av" style="background:${HUES[i % HUES.length]}">${esc(v.name[0])}</span><div><b>${esc(v.name)}</b><span>${esc(v.accent)} · ${v.gender === "female" ? "Female" : "Male"}</span>${v.style ? `<em>${esc(v.style)}</em>` : ""}</div><svg class="i go"><use href="#i-arrow"/></svg></a>`).join("");
   }
-  pos.needsUpdate = true; geo.computeVertexNormals();
-  orb.rotation.y = t * .25 + mx * .8; orb.rotation.x = my * .6;
-  wire.rotation.y = -t * .12; wire.rotation.z = t * .08;
-  rings.forEach((r, i) => { r.rotation.x += .003 * (i + 1); r.rotation.y += .002 * (i + 2); r.scale.setScalar(1 + energy * .12); });
-  pts.rotation.y = t * .03;
-  renderer.render(scene, cam);
-  if (!reduce) requestAnimationFrame(tick);
-}
-tick();
+  renderVoices();
+  fetch("/api/voices").then((r) => r.json()).then((d) => { if (d && d.catalog && d.catalog.length) { VOICES = d.catalog; renderVoices(); } }).catch(() => {});
 
-/* ---------- page background: drifting star field ---------- */
-const bg = document.getElementById("bg"), ctx = bg.getContext("2d");
-let W, H, stars = [];
-function rs() { W = bg.width = innerWidth; H = bg.height = innerHeight; stars = Array.from({ length: 90 }, () => ({ x: Math.random() * W, y: Math.random() * H, z: Math.random() * 1 + .2 })); }
-addEventListener("resize", rs); rs();
-let sy = 0; addEventListener("scroll", () => sy = scrollY);
-(function bgLoop() {
-  ctx.clearRect(0, 0, W, H);
-  for (const s of stars) {
-    s.y -= .15 * s.z; if (s.y < 0) s.y = H;
-    const y = (s.y - sy * .1 * s.z) % H;
-    ctx.fillStyle = `rgba(160,150,255,${.15 + s.z * .35})`;
-    ctx.beginPath(); ctx.arc(s.x, y < 0 ? y + H : y, s.z * 1.4, 0, 6.3); ctx.fill();
+  // animated read-along preview
+  const words = "Welcome to Voice Studio. Type anything, pick a voice, and hear it read aloud, word by word. നമസ്കാരം!".split(" ");
+  const demo = document.getElementById("demo"), dw = document.getElementById("demo-wave");
+  demo.innerHTML = words.map((w) => `<span class="w${/[ഀ-ൿ]/.test(w) ? " ml" : ""}">${w}</span>`).join(" ");
+  const bars = 72; dw.innerHTML = Array.from({ length: bars }, (_, i) => `<i style="height:${18 + 70 * Math.abs(Math.sin(i * .45) * Math.cos(i * .13))}%"></i>`).join("");
+  const spans = [...demo.children], bs = [...dw.children];
+  let k = 0;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function step() {
+    spans.forEach((s, i) => { s.classList.toggle("on", i === k); s.classList.toggle("done", i < k); });
+    const p = (k + 1) / spans.length; bs.forEach((b, i) => b.classList.toggle("p", i / bars < p));
+    k = (k + 1) % (spans.length + 3);
   }
-  if (!reduce) requestAnimationFrame(bgLoop);
-})();
+  step(); if (!reduce) setInterval(step, 380);
 </script>
 </body>
 </html>

@@ -31,6 +31,23 @@ VOICES = {
     },
 }
 
+# Every voice a user can pick by name. "lang" is the script it reads ("en" | "ml").
+VOICE_CATALOG = [
+    {"id": "en-IN-NeerjaNeural", "name": "Ananya", "lang": "en", "gender": "female", "accent": "Indian English", "style": "Warm and friendly"},
+    {"id": "en-IN-PrabhatNeural", "name": "Arjun", "lang": "en", "gender": "male", "accent": "Indian English", "style": "Calm and confident"},
+    {"id": "en-US-AriaNeural", "name": "Olivia", "lang": "en", "gender": "female", "accent": "American English", "style": "Bright and expressive"},
+    {"id": "en-US-JennyNeural", "name": "Harper", "lang": "en", "gender": "female", "accent": "American English", "style": "Conversational"},
+    {"id": "en-US-GuyNeural", "name": "Mason", "lang": "en", "gender": "male", "accent": "American English", "style": "Deep and steady"},
+    {"id": "en-US-AndrewNeural", "name": "Ethan", "lang": "en", "gender": "male", "accent": "American English", "style": "Natural and relaxed"},
+    {"id": "en-GB-SoniaNeural", "name": "Charlotte", "lang": "en", "gender": "female", "accent": "British English", "style": "Polished and clear"},
+    {"id": "en-GB-RyanNeural", "name": "Oliver", "lang": "en", "gender": "male", "accent": "British English", "style": "Crisp and articulate"},
+    {"id": "en-AU-NatashaNeural", "name": "Matilda", "lang": "en", "gender": "female", "accent": "Australian English", "style": "Upbeat and warm"},
+    {"id": "en-AU-WilliamNeural", "name": "Jack", "lang": "en", "gender": "male", "accent": "Australian English", "style": "Easygoing"},
+    {"id": "ml-IN-SobhanaNeural", "name": "Meera", "lang": "ml", "gender": "female", "accent": "Malayalam", "style": "Soft and warm"},
+    {"id": "ml-IN-MidhunNeural", "name": "Anand", "lang": "ml", "gender": "male", "accent": "Malayalam", "style": "Clear and steady"},
+]
+CATALOG_BY_ID = {v["id"]: v for v in VOICE_CATALOG}
+
 # Vercel's free plan has short function timeouts and a ~4.5 MB response cap,
 # so the limit is lower there. Override anywhere with the MAX_CHARS env var.
 ON_VERCEL = bool(os.environ.get("VERCEL"))
@@ -54,6 +71,7 @@ class SpeakRequest(BaseModel):
     text: str
     language: str = "en"  # "en" | "ml" | "auto" (picks the voice per script)
     gender: str = "female"
+    voice: str | None = None  # a VOICE_CATALOG id; used for text in that voice's language
     rate: str = "+0%"  # "-50%" .. "+100%"
     pitch: str = "+0Hz"  # "-50Hz" .. "+50Hz"
     volume: str = "+0%"  # "-50%" .. "+50%"
@@ -161,7 +179,17 @@ def check(req: SpeakRequest) -> str:
         raise HTTPException(400, f"No voice for language={req.language!r} gender={req.gender!r}.")
     if req.gender not in ("female", "male"):
         raise HTTPException(400, f"Unknown gender {req.gender!r}.")
+    if req.voice is not None and req.voice not in CATALOG_BY_ID:
+        raise HTTPException(400, f"Unknown voice {req.voice!r}.")
     return text
+
+
+def pick_voice(req: SpeakRequest, lang: str) -> str:
+    """The chosen voice if it reads this language, else the default for the gender."""
+    chosen = CATALOG_BY_ID.get(req.voice or "")
+    if chosen and chosen["lang"] == lang:
+        return chosen["id"]
+    return VOICES[lang][req.gender]
 
 
 async def synth_chunk(req: SpeakRequest, text: str, lang: str, with_marks: bool, gate: asyncio.Semaphore):
@@ -169,7 +197,7 @@ async def synth_chunk(req: SpeakRequest, text: str, lang: str, with_marks: bool,
     audio = bytearray()
     marks: list[tuple[str, float, float]] = []
     communicate = edge_tts.Communicate(
-        text, VOICES[lang][req.gender], rate=req.rate, pitch=req.pitch, volume=req.volume,
+        text, pick_voice(req, lang), rate=req.rate, pitch=req.pitch, volume=req.volume,
         boundary="WordBoundary" if with_marks else "SentenceBoundary",
     )
     async with gate:
@@ -223,7 +251,7 @@ def limits():
 
 @app.get("/api/voices")
 def voices():
-    return VOICES
+    return {"defaults": VOICES, "catalog": VOICE_CATALOG}
 
 
 @app.post("/api/speak")
